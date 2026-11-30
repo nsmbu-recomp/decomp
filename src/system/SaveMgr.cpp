@@ -147,3 +147,22 @@ void SaveMgr::applySaveFile(u8 file)
     copyPlaySecondsAndMainGameSetup(game_data, record);
 }
 
+// Address: 0x029D7CC8
+void SaveMgr::writeBackAppliedSave()
+{
+    auto* const    savedata = reinterpret_cast<u8*>(const_cast<SaveData*>(mpSavedata));
+    u8* const      record0  = savedata + kMainRecordBase + 0 * kRecordStride;
+    u8* const      record1  = savedata + kMainRecordBase + 1 * kRecordStride;
+    u8* const      record2  = savedata + kMainRecordBase + 2 * kRecordStride;
+    FieldGameData& game_data = FieldGame::instance()->getGameData();
+
+    alignas(FieldGameData) u8 default_storage[sizeof(FieldGameData)];
+
+    constructDefaultFieldGameData(default_storage);
+    copyFieldGameData(game_data, default_storage);
+
+    setFieldGameMode(game_data, FieldGameMode::cChallenge);
+
+    CourseInfo::instance()->reset();
+    decomp::call<void>(0x029CFB54u, record0, record1, record2);
+}
