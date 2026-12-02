@@ -68,28 +68,28 @@ CourseSelectNodeType getCourseSelectNodeType(s32 course_slot)
 
     u8 id = static_cast<u8>(course_slot);
 
-    if (isCourseSelectCourseNo(id))
+    if (decomp::call<u32>(0x024D37A0u, id) != 0)
         return cCourseSelectNodeType_Course;
 
-    if (isCourseSelectCourseNo_19(id))
+    if (decomp::call<u32>(0x024D37D4u, id) != 0)
         return cCourseSelectNodeType_1;
 
-    if (isCourseSelectCourseNo_20_21(id))
+    if (decomp::call<u32>(0x024D37ECu, id) != 0)
         return cCourseSelectNodeType_2;
 
-    if (isCourseSelectCourseNo_22_23(id))
+    if (decomp::call<u32>(0x024D380Cu, id) != 0)
         return cCourseSelectNodeType_3;
 
-    if (isCourseSelectCourseNo_41_42(id))
+    if (decomp::call<u32>(0x024D382Cu, id) != 0)
         return cCourseSelectNodeType_7;
 
-    if (isCourseSelectCourseNo_Type4(id))
+    if (decomp::call<u32>(0x024D384Cu, id) != 0)
         return cCourseSelectNodeType_4;
 
-    if (isCourseSelectCourseNo_Type8(id))
+    if (decomp::call<u32>(0x024D37B8u, id) != 0)
         return cCourseSelectNodeType_8;
 
-    if (isCourseSelectCourseNo_Type9(id))
+    if (decomp::call<u32>(0x024D38BCu, id) != 0)
         return cCourseSelectNodeType_9;
 
     if (course_slot == 37)

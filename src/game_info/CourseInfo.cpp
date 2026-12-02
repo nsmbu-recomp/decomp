@@ -1,37 +1,44 @@
 #include <game_info/CourseInfo.h>
 
+namespace {
+
+// The original writes one byte at +0x14. The rest of area_no stays as it was.
+void writeCourseDefaults(CourseInfo* self)
+{
+    u8* p = reinterpret_cast<u8*>(self);
+    p[0x10] = 0;
+    p[0x11] = 0;
+    p[0x12] = 0;
+    p[0x13] = 0xFF;
+    p[0x14] = 0;
+    decomp::be32(p + 0x18) = 0;
+    p[0x1C] = 0;
+    p[0x1D] = 0;
+    p[0x1E] = 0;
+    p[0x1F] = 0xFF;
+    decomp::be32(p + 0x20) = 0;
+}
+
+} // namespace
+
 // Address: 0x024D281C
 CourseInfo::CourseInfo()
 {
-    mCourseNow.world_no = 0;
-    mCourseNow.course_no = 0;
-    mCourseNow.file_no = 0;
-    mCourseNow.next_goto_no = 0xFF;
-    mCourseNow.area_no = 0;
-    mCourseNow.scene_enter_type = 0;
+    CourseInfo* self = this;
+    if (self == nullptr)
+    {
+        self = static_cast<CourseInfo*>(decomp::call<void*>(0x029F1594u, 0x24u));
+        if (self == nullptr)
+            return;
+    }
 
-    mCourseNext.world_no = 0;
-    mCourseNext.course_no = 0;
-    mCourseNext.file_no = 0;
-    mCourseNext.next_goto_no = 0xFF;
-    mCourseNext.scene_enter_type = 0;
+    writeCourseDefaults(self);
 }
 
 // Address: 0x024D2904
 void CourseInfo::reset()
 {
-    mCourseNow.world_no = 0;
-    mCourseNow.course_no = 0;
-    mCourseNow.file_no = 0;
-    mCourseNow.next_goto_no = 0xFF;
-    mCourseNow.area_no = 0;
-    mCourseNow.scene_enter_type = 0;
-
-    mCourseNext.world_no = 0;
-    mCourseNext.course_no = 0;
-    mCourseNext.file_no = 0;
-    mCourseNext.next_goto_no = 0xFF;
-    mCourseNext.scene_enter_type = 0;
+    writeCourseDefaults(this);
 }
 
 // Address: 0x024D293C
@@ -79,17 +86,20 @@ void CourseInfo::setNextSceneEnterType(u32 type)
 // Address: 0x024D3910
 bool CourseInfo::isShortPlay() const
 {
-    return reinterpret_cast<const u8*>(this)[0x11] == 0x2D;
+    u32 course = reinterpret_cast<const u8*>(this)[0x11];
+    return decomp::call<u32>(0x024D3900u, course);
 }
 
 // Address: 0x024D3928
 bool CourseInfo::isStaffCredit() const
 {
-    return reinterpret_cast<const u8*>(this)[0x11] == 0x28;
+    u32 course = reinterpret_cast<const u8*>(this)[0x11];
+    return decomp::call<u32>(0x024D3918u, course);
 }
 
 // Address: 0x024D3940
 bool CourseInfo::isTitle() const
 {
-    return reinterpret_cast<const u8*>(this)[0x11] == 0x26;
+    u32 course = reinterpret_cast<const u8*>(this)[0x11];
+    return decomp::call<u32>(0x024D3930u, course);
 }
