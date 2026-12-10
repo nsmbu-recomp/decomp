@@ -1,5 +1,30 @@
 #include <game_info/CourseInfo.h>
 
+// Address: 0x024D281C
+CourseInfo::CourseInfo()
+{
+    uintptr_t obj = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    if (obj == 0)
+    {
+        obj = reinterpret_cast<uintptr_t>(decomp::call<void*>(0x029F1594u, 0x24u));
+        if (obj == 0)
+            return;
+    }
+
+    u8* p = reinterpret_cast<u8*>(obj);
+    decomp::be32(reinterpret_cast<uintptr_t>(p + 0x20)) = 0;
+    p[0x1f] = 0xff;
+    decomp::be32(reinterpret_cast<uintptr_t>(p + 0x18)) = 0;
+    p[0x13] = 0xff;
+    p[0x12] = 0;
+    p[0x1e] = 0;
+    p[0x1c] = 0;
+    p[0x11] = 0;
+    p[0x10] = 0;
+    p[0x1d] = 0;
+    p[0x14] = 0;
+}
+
 // Address: 0x024D2904
 void CourseInfo::reset()
 {
