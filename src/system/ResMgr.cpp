@@ -9,6 +9,7 @@
 
 ResMgr* ResMgr::sInstance = nullptr;
 
+// Address: 0x029D3150
 bool ResMgr::loadCourseResPack(const sead::SafeString& level_name, sead::Heap* heap)
 {
     if (ChallengeResCacheMgr::instance() != nullptr)
