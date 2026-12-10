@@ -174,6 +174,12 @@ void FieldGameData::setCheckPoint(s32 index, u8 entry_c, u8 entry_e, u32 word_at
     copy_banner_into_checkpoint(self_ea + 0x10u, banner_ea);
 }
 
+// Address: 0x024C203C
+void FieldGameData::setCoinNum(s32 num)
+{
+    decomp::be32(guest_ea(this) + 0x134u) = static_cast<u32>(num);
+}
+
 // Address: 0x024C2230
 void FieldGameData::sub_024C2230(u32 mode_unused)
 {
