@@ -174,6 +174,20 @@ void FieldGameData::setCheckPoint(s32 index, u8 entry_c, u8 entry_e, u32 word_at
     copy_banner_into_checkpoint(self_ea + 0x10u, banner_ea);
 }
 
+// Address: 0x024C1FC4
+void FieldGameData::sub_024C1FC4(u8 record_10, u8 record_11, u8 record_12, u8 record_13)
+{
+    const u32 entry_sp = decomp::guest_gpr(1);
+    const u32 record_ea = entry_sp - 0x18u;
+
+    decomp::be32(record_ea + 0x00u) = static_cast<u32>(record_10);
+    decomp::be32(record_ea + 0x04u) = static_cast<u32>(record_11);
+    decomp::be32(record_ea + 0x08u) = static_cast<u32>(record_12);
+    decomp::be32(record_ea + 0x0Cu) = static_cast<u32>(record_13);
+
+    decomp::call<void>(0x024C1F50u, this, reinterpret_cast<void*>(static_cast<uintptr_t>(record_ea)));
+}
+
 // Address: 0x024C203C
 void FieldGameData::setCoinNum(s32 num)
 {
