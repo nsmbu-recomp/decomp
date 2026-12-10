@@ -1,4 +1,5 @@
 #include <game_info/CourseInfo.h>
+#include <game_info/CourseInfo_guest_mem.h>
 
 // Address: 0x024D281C
 CourseInfo::CourseInfo()
@@ -84,6 +85,50 @@ void CourseInfo::copyNextWorldNoAndCourseNo()
 {
     mCourseNow.world_no = mCourseNext.world_no;
     mCourseNow.course_no = mCourseNext.course_no;
+}
+
+// Address: 0x024D29B8
+void CourseInfo::applyNextFileGotoFromCourseData()
+{
+    u8* const self = reinterpret_cast<u8*>(this);
+    const u32 self_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(self));
+
+    const u32 course_data_ea = CourseInfo_guest_ld32(0x101EB048u);
+    const u32 course_record_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(
+        decomp::call<void*>( // CourseData::getFile — 0x0269A2DC
+            0x0269A2DCu,
+            reinterpret_cast<void*>(static_cast<uintptr_t>(course_data_ea)),
+            static_cast<u32>(CourseInfo_guest_ld8(self_ea + 0x1eu)))));
+
+    u8 next_goto = CourseInfo_guest_ld8(self_ea + 0x1fu);
+    if (next_goto == 0xffu)
+    {
+        const u32 course_task_ea = CourseInfo_guest_ld32(0x101D15F0u);
+        const u32 player_mode = CourseInfo_guest_ld32(course_task_ea + 0x280u);
+
+        const u32 node_ea = CourseInfo_guest_ld32(course_record_ea + 8u);
+        next_goto = CourseInfo_guest_ld8(node_ea + 0x10u);
+        if ((player_mode == 1u || player_mode == 2u) && CourseInfo_guest_ld8(node_ea + 0x13u) != 0u)
+            next_goto = CourseInfo_guest_ld8(node_ea + 0x13u);
+        self[0x1fu] = next_goto;
+    }
+
+    const u32 entry_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(
+        decomp::call<void*>( // CourseDataFile::getNextGoto — 0x02699BD8
+            0x02699BD8u,
+            reinterpret_cast<void*>(static_cast<uintptr_t>(course_record_ea)),
+            static_cast<u32>(CourseInfo_guest_ld8(self_ea + 0x1fu)))));
+    const u8 course_byte = CourseInfo_guest_ld8(entry_ea + 0xdu);
+
+    const u32 prior_20 = decomp::be32(self_ea + 0x20u);
+    decomp::be32(self_ea + 0x20u) = 0u;
+
+    const u8 next_file = CourseInfo_guest_ld8(self_ea + 0x1eu);
+    decomp::be32(self_ea + 0x18u) = prior_20;
+
+    self[0x13u] = CourseInfo_guest_ld8(self_ea + 0x1fu);
+    self[0x12u] = next_file;
+    self[0x14u] = course_byte;
 }
 
 // Address: 0x024D384C
