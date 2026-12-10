@@ -180,6 +180,21 @@ void FieldGameData::setCoinNum(s32 num)
     decomp::be32(guest_ea(this) + 0x134u) = static_cast<u32>(num);
 }
 
+// Address: 0x024C2044
+void FieldGameData::clearAllPlayerCoinNums()
+{
+    const u32 players_ea = guest_ea(this) + 0x14u;
+    u32 slot = 0;
+    for (;;)
+    {
+        const u32 entry_ea = players_ea + slot * 0x48u;
+        slot++;
+        g_st32(entry_ea + 0x30u, 0);
+        if (slot >= 4u)
+            return;
+    }
+}
+
 // Address: 0x024C2230
 void FieldGameData::sub_024C2230(u32 mode_unused)
 {
