@@ -201,6 +201,33 @@ s32 FieldGameData::sub_024C1DF0(u32 character)
     }
 }
 
+// Address: 0x024C1E8C
+void FieldGameData::sub_024C1E8C(s32 dest_index, s32 src_index)
+{
+    const u32 players_ea = guest_ea(this) + 0x14u;
+
+    u32 dest_ea;
+    if (static_cast<u32>(dest_index) >= 4u)
+        dest_ea = players_ea;
+    else
+        dest_ea = players_ea + static_cast<u32>(dest_index) * 0x48u;
+
+    u32 src_ea = players_ea;
+    if (static_cast<u32>(src_index) < 4u)
+        src_ea = players_ea + static_cast<u32>(src_index) * 0x48u;
+
+    u8 temp[0x48];
+
+    for (u32 offset = 0; offset < 0x48u; ++offset)
+        temp[offset] = g_ld8(dest_ea + offset);
+
+    for (u32 offset = 0; offset < 0x48u; ++offset)
+        g_st8(dest_ea + offset, g_ld8(src_ea + offset));
+
+    for (u32 offset = 0; offset < 0x48u; ++offset)
+        g_st8(src_ea + offset, temp[offset]);
+}
+
 // Address: 0x024C1F50
 void FieldGameData::sub_024C1F50(void* record_character_words)
 {
