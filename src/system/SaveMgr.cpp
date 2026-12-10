@@ -7,7 +7,9 @@ namespace {
 constexpr uintptr_t kCourseInfoInstance = 0x101D18ECu;
 constexpr uintptr_t kFieldGameInstance  = 0x101D1604u;
 constexpr uintptr_t kSaveApplyFlagPtr   = 0x101E7D9Cu;
-constexpr uintptr_t kDefaultCharTable   = 0x10170BA8u;
+constexpr uintptr_t kDefaultCharTable        = 0x10170BA8u;
+constexpr uintptr_t kDefaultPlayerCharTable  = 0x1018ACD8u;
+constexpr uintptr_t kDefaultPlayerColorTable = 0x1018ACE8u;
 constexpr uintptr_t kFieldGameDataSize  = 0x1E4u;
 constexpr u32         kMaxPlaySeconds   = 0x3B9AC9FFu;
 
@@ -178,6 +180,45 @@ void sanitize_record_player_setup_bytes(uintptr_t record)
 }
 
 }  // namespace
+
+// Address: 0x029D7200
+void SaveMgr::writeDefaultPlayerCharacterTables(void* field_game_data)
+{
+    uintptr_t char_table   = kDefaultPlayerCharTable;
+    uintptr_t color_table  = kDefaultPlayerColorTable;
+    uintptr_t players_base = reinterpret_cast<uintptr_t>(field_game_data) + 0x14u;
+    u32       index        = 0;
+
+L_writeDefault_tables_7218:
+    const u32   table_offs = index << 2;
+    const u32   value_at_c = decomp::be32(char_table + table_offs);
+    uintptr_t   entry      = players_base + index * 0x48u;
+    index++;
+    decomp::be32(entry + 0x0Cu) = value_at_c;
+    const u32 value_at_10 = decomp::be32(color_table + table_offs);
+    decomp::be32(entry + 0x10u) = value_at_10;
+    if (static_cast<s32>(index) >= 4)
+        return;
+
+    const u32 table_offs_2 = index << 2;
+    uintptr_t char_ptr     = char_table + table_offs_2;
+    uintptr_t color_ptr    = color_table + table_offs_2;
+
+L_writeDefault_tables_724c:
+    if (index < 4)
+        goto L_writeDefault_tables_7218;
+
+    const u32 value_c = decomp::be32(char_ptr);
+    index++;
+    decomp::be32(players_base + 0x0Cu) = value_c;
+    const u32 value_10 = decomp::be32(color_ptr);
+    color_ptr += 4u;
+    if (static_cast<s32>(index) >= 4)
+        return;
+    char_ptr += 4u;
+    decomp::be32(players_base + 0x10u) = value_10;
+    goto L_writeDefault_tables_724c;
+}
 
 // Address: 0x029D727C
 void SaveMgr::sanitizeRecord(u8* record)
