@@ -86,6 +86,16 @@ void CourseInfo::copyNextWorldNoAndCourseNo()
     mCourseNow.course_no = mCourseNext.course_no;
 }
 
+// Address: 0x024D384C
+bool sub_024D384C(u32 course_no)
+{
+    if (course_no - 0x18u < 7u)
+        return true;
+    if (course_no - 0x2eu < 8u)
+        return true;
+    return false;
+}
+
 // Address: 0x024D3888
 bool CourseInfo::sub_024D3888() const
 {
