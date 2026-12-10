@@ -48,6 +48,12 @@ void CourseInfo::setNextNextGotoNo(u8 nextGotoNo)
     mCourseNext.next_goto_no = nextGotoNo;
 }
 
+// Address: 0x024D299C
+void CourseInfo::setNextSceneEnterType(u32 sceneEnterType)
+{
+    decomp::be32(reinterpret_cast<uintptr_t>(&mCourseNext.scene_enter_type)) = sceneEnterType;
+}
+
 // Address: 0x024D29A4
 void CourseInfo::copyNextWorldNoAndCourseNo()
 {
