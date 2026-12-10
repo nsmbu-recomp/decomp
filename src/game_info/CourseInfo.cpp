@@ -85,3 +85,11 @@ void CourseInfo::copyNextWorldNoAndCourseNo()
     mCourseNow.world_no = mCourseNext.world_no;
     mCourseNow.course_no = mCourseNext.course_no;
 }
+
+// Address: 0x024D3888
+bool CourseInfo::sub_024D3888() const
+{
+    const u8 course_no =
+        *reinterpret_cast<const u8*>(reinterpret_cast<uintptr_t>(this) + 0x11u);
+    return decomp::call<bool>(0x024D384Cu, static_cast<uint32_t>(course_no));
+}
