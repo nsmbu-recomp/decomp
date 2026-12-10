@@ -1,3 +1,4 @@
+#define NSMBU_DECOMP_GUEST_CTORS 1
 #include <game/FieldGame.h>
 
 // Address: 0x024BAD4C
@@ -55,6 +56,12 @@ inline void g_st8(u32 ea, u8 value)
 inline void g_st32(u32 ea, u32 value)
 {
     decomp::be32(ea) = value;
+}
+
+inline void g_st16(u32 ea, u16 value)
+{
+    g_st8(ea, static_cast<u8>(value >> 8));
+    g_st8(ea + 1u, static_cast<u8>(value));
 }
 
 void clear_banner_bytes(u32 banner_ea)
@@ -139,7 +146,162 @@ void write_map_entry_fill_block(u32 block_ea)
     }
 }
 
+inline bool addic_addr_is_zero(uintptr_t base, u32 offset)
+{
+    return static_cast<u32>(base + offset) == 0u;
+}
+
 }  // namespace
+
+// Address: 0x024C1B04
+FieldGameData::FieldGameData()
+{
+    uintptr_t obj = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    if (obj == 0)
+    {
+        obj = reinterpret_cast<uintptr_t>(decomp::call<void*>(0x029F1594u, 0x1E4u));
+        if (obj == 0)
+            return;
+    }
+
+    decomp::call<void>(0x024BAC50u, reinterpret_cast<void*>(obj));
+
+    const u32 players_ea = static_cast<u32>(obj + 0x14u);
+    if (addic_addr_is_zero(obj, 0x14u))
+    {
+        if (decomp::call<void*>(0x029F1594u, 0x120u) != nullptr)
+            goto after_safe_array;
+    }
+    decomp::call<void>(0x2AFA350u, reinterpret_cast<void*>(obj + 0x14u), 4u, 0x48u,
+                        reinterpret_cast<void*>(0x024C27B8u));
+after_safe_array:
+    g_st32(static_cast<u32>(obj + 0x134u), 0);
+    g_st8(obj + 0x13Cu, 1);
+    const u32 banner_ea = static_cast<u32>(obj + 0x13Du);
+    g_st32(static_cast<u32>(obj + 0x138u), 0);
+
+    if (addic_addr_is_zero(obj, 0x13Du))
+        (void)decomp::call<void*>(0x029F1594u, 3u);
+
+    {
+        const u32 ea_140 = static_cast<u32>(obj + 0x140u);
+        if (addic_addr_is_zero(obj, 0x140u))
+        {
+            if (decomp::call<void*>(0x029F1594u, 1u) == nullptr)
+                g_st8(ea_140, 0);
+        }
+        else
+        {
+            g_st8(ea_140, 0);
+        }
+    }
+
+    const u32 word_block_ea = static_cast<u32>(obj + 0x144u);
+    if (addic_addr_is_zero(obj, 0x144u))
+        (void)decomp::call<void*>(0x029F1594u, 0x14u);
+
+    g_st8(obj + 0x169u, 0);
+    g_st8(obj + 0x16Bu, 0);
+    g_st8(obj + 0x16Eu, static_cast<u8>(-1));
+    g_st8(obj + 0x16Fu, static_cast<u8>(-1));
+    g_st32(static_cast<u32>(obj + 0x15Cu), 0);
+    g_st8(obj + 0x168u, 0);
+    g_st8(obj + 0x171u, 3);
+    g_st8(obj + 0x160u, 0);
+    g_st16(static_cast<u32>(obj + 0x16Cu), static_cast<u16>(-1));
+
+    if (addic_addr_is_zero(obj, 0x178u))
+        (void)decomp::call<void*>(0x029F1594u, 0x14u);
+    if (addic_addr_is_zero(obj, 0x18Cu))
+        (void)decomp::call<void*>(0x029F1594u, 0x14u);
+
+    g_st16(static_cast<u32>(obj + 0x1A0u), static_cast<u16>(-1));
+    g_st16(static_cast<u32>(obj + 0x1A2u), static_cast<u16>(-1));
+
+    {
+        const u32 ea_1a4 = static_cast<u32>(obj + 0x1A4u);
+        if (addic_addr_is_zero(obj, 0x1A4u))
+        {
+            if (decomp::call<void*>(0x029F1594u, 1u) == nullptr)
+                g_st8(ea_1a4, 0);
+        }
+        else
+        {
+            g_st8(ea_1a4, 0);
+        }
+    }
+
+    g_st8(obj + 0x1A5u, 0);
+    decomp::set_guest_gpr(4, 4u);
+    decomp::set_guest_gpr(5, 1u);
+    decomp::set_guest_gpr(6, 0xFFFFFFFFu);
+    decomp::set_guest_gpr(7, 0x000000FFu);
+    decomp::set_guest_gpr(9, 3u);
+    decomp::set_guest_gpr(10, static_cast<u32>(obj + 0x178u));
+    decomp::set_guest_gpr(11, static_cast<u32>(obj + 0x18Cu));
+    decomp::call<void>(0x024C41B4u, reinterpret_cast<void*>(obj + 0x1A8u));
+    g_st8(obj + 0x1E0u, 0);
+
+    {
+        u32 index = 0;
+        const u8 fill = static_cast<u8>(-1);
+        for (;;)
+        {
+            const u32 at = banner_ea + index;
+            index += 1;
+            if (index == 3u)
+            {
+                g_st8(at, fill);
+                goto banner_done;
+            }
+            if (index > 3u)
+                goto banner_done;
+            g_st8(at, fill);
+            if (index >= 3u)
+                goto banner_done;
+        }
+    banner_done: ;
+    }
+
+    g_st32(players_ea + 0xCu, 0);
+    g_st32(players_ea + 0x10u, 0);
+    g_st8(players_ea, 1);
+    g_st8(players_ea + 0x90u, 0);
+    g_st32(players_ea + 0x58u, 1);
+    g_st32(players_ea + 0xA0u, 2);
+    g_st8(players_ea + 0xD8u, 0);
+    g_st32(players_ea + 0x54u, 1);
+    g_st8(players_ea + 0x48u, 0);
+    g_st32(players_ea + 0xE8u, 3);
+    g_st32(players_ea + 0x9Cu, 2);
+    g_st32(players_ea + 0xE4u, 3);
+
+    for (u32 slot = 0; slot < 4u; ++slot)
+    {
+        const u32 entry_ea = players_ea + slot * 0x48u;
+        g_st32(entry_ea + 4u, 5);
+        g_st32(entry_ea + 0x3Cu, 0);
+    }
+
+    g_st8(obj + 0x169u, 0);
+    g_st8(obj + 0x16Au, 0);
+
+    write_map_entry_fill_block(word_block_ea);
+    g_st32(static_cast<u32>(obj + 0x164u), 0xEu);
+
+    u32 cursor = static_cast<u32>(obj + 0x174u);
+    for (s32 step = 0; step < 5; ++step)
+    {
+        cursor += 4u;
+        g_st32(cursor, 0xFFFFFFFFu);
+    }
+    cursor = static_cast<u32>(obj + 0x188u);
+    for (s32 step = 0; step < 5; ++step)
+    {
+        cursor += 4u;
+        g_st32(cursor, 0xFFFFFFFFu);
+    }
+}
 
 // Address: 0x024BADF4
 void FieldGameData::setCheckPoint(s32 index, u8 entry_c, u8 entry_e, u32 word_at_8, u8 world, u8 course,
