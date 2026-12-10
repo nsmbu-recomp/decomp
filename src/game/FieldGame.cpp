@@ -1,5 +1,27 @@
 #include <game/FieldGame.h>
 
+// Address: 0x024BAD4C
+void FieldGameData::clearCheckPoint()
+{
+    u8* const check_point = reinterpret_cast<u8*>(mCheckPoint);
+
+    mCheckPoint[2] = 0;
+    check_point[5] = 0;
+    mCheckPoint[0] = static_cast<u32>(-1);
+    check_point[7] = 0;
+    check_point[4] = 0;
+    check_point[6] = 0;
+
+    for (s32 index = 0; index < 2; ++index)
+        check_point[0xC + index] = static_cast<u8>(-1);
+
+    for (s32 index = 0; index < 2; ++index)
+        check_point[0xE + index] = 0;
+
+    for (s32 index = 0; index < 3; ++index)
+        check_point[0x10 + index] = static_cast<u8>(-1);
+}
+
 // Address: 0x024BADCC
 s32 FieldGameData::getCheckPointIndexIfMatches(s32 world_no, s32 course_no) const
 {
