@@ -1,0 +1,153 @@
+#include <game/FieldGame.h>
+
+// Address: 0x024BADCC
+s32 FieldGameData::getCheckPointIndexIfMatches(s32 world_no, s32 course_no) const
+{
+    const u8* check_point = reinterpret_cast<const u8*>(mCheckPoint);
+    if (static_cast<u32>(world_no) != static_cast<u32>(check_point[4]))
+        return -1;
+    if (static_cast<u32>(course_no) != static_cast<u32>(check_point[5]))
+        return -1;
+    return static_cast<s32>(mCheckPoint[0]);
+}
+
+namespace {
+
+constexpr uintptr_t kCourseInfoInstance = 0x101D18ECu;
+
+inline u32 guest_ea(const void* ptr)
+{
+    return static_cast<u32>(reinterpret_cast<uintptr_t>(ptr));
+}
+
+inline u8 g_ld8(u32 ea)
+{
+    return *reinterpret_cast<u8*>(static_cast<uintptr_t>(ea));
+}
+
+inline void g_st8(u32 ea, u8 value)
+{
+    *reinterpret_cast<u8*>(static_cast<uintptr_t>(ea)) = value;
+}
+
+inline void g_st32(u32 ea, u32 value)
+{
+    decomp::be32(ea) = value;
+}
+
+void clear_banner_bytes(u32 banner_ea)
+{
+    g_st8(banner_ea + 0, static_cast<u8>(-1));
+    g_st8(banner_ea + 1, static_cast<u8>(-1));
+    g_st8(banner_ea + 2, static_cast<u8>(-1));
+}
+
+void copy_checkpoint_banner(u32 banner_ea, u32 checkpoint_banner_ea)
+{
+    s32 index = 0;
+    while (true)
+    {
+        const u8 value = g_ld8(checkpoint_banner_ea + static_cast<u32>(index));
+        if (static_cast<u32>(index) >= 3u)
+        {
+            index += 1;
+            if (index == 3)
+            {
+                g_st8(banner_ea, value);
+                return;
+            }
+            if (index >= 3)
+                return;
+            continue;
+        }
+        g_st8(banner_ea + static_cast<u32>(index), value);
+        index += 1;
+        if (index == 3)
+            return;
+        if (index >= 3)
+        {
+            g_st8(banner_ea, value);
+            return;
+        }
+    }
+}
+
+void write_map_entry_fill_block(u32 block_ea)
+{
+    s32 index = 0;
+    s32 remaining = 5;
+    while (remaining > 0)
+    {
+        if (static_cast<u32>(index) >= 5u)
+            g_st32(block_ea, 0xEu);
+        else
+            g_st32(block_ea + static_cast<u32>(index * 4), 0xEu);
+        index += 1;
+        remaining -= 1;
+    }
+}
+
+}  // namespace
+
+// Address: 0x024C2230
+void FieldGameData::sub_024C2230(u32 mode_unused)
+{
+    (void)mode_unused;
+
+    const u32 self_ea = guest_ea(this);
+
+    decomp::call<void>(0x024C203Cu, this, 0u);
+    g_st32(self_ea + 0x138, 0);
+    decomp::call<void>(0x024C2044u, this);
+
+    const u32 course_info_ea = static_cast<u32>(decomp::be32(kCourseInfoInstance));
+    void* const course_info = reinterpret_cast<void*>(static_cast<uintptr_t>(course_info_ea));
+
+    const u32 banner_ea = self_ea + 0x13D;
+    const u32 word_block_ea = self_ea + 0x144;
+    const FieldGameMode::Mode game_mode =
+        static_cast<FieldGameMode::Mode>(static_cast<u32>(decomp::be32(self_ea + 0x15C)));
+
+    if (game_mode == FieldGameMode::cCoinBattle || game_mode == FieldGameMode::cCoinEdit)
+    {
+        decomp::call<void>(0x024BAD4Cu, this);
+        clear_banner_bytes(banner_ea);
+        decomp::call<void>(0x024D296Cu, course_info, 0u);
+        decomp::call<void>(0x024D2984u, course_info, 0xFFu);
+        decomp::call<void>(0x024D299Cu, course_info, 1u);
+    }
+    else if (game_mode == FieldGameMode::cChallenge)
+    {
+        decomp::call<void>(0x024BAD4Cu, this);
+        clear_banner_bytes(banner_ea);
+    }
+    else
+    {
+        bool resume_checkpoint = false;
+        if (static_cast<s32>(decomp::be32(self_ea)) != -1)
+        {
+            const s32 match = getCheckPointIndexIfMatches(static_cast<s32>(g_ld8(course_info_ea + 0x1C)),
+                                                           static_cast<s32>(g_ld8(course_info_ea + 0x1D)));
+            if (match != -1)
+            {
+                copy_checkpoint_banner(banner_ea, self_ea + 0x10);
+                decomp::call<void>(0x024D296Cu, course_info, static_cast<u32>(g_ld8(self_ea + 6)));
+                decomp::call<void>(0x024D2984u, course_info, static_cast<u32>(g_ld8(self_ea + 7)));
+                decomp::call<void>(0x024D299Cu, course_info, 2u);
+                resume_checkpoint = true;
+            }
+        }
+        if (!resume_checkpoint)
+        {
+            decomp::call<void>(0x024BAD4Cu, this);
+            clear_banner_bytes(banner_ea);
+            decomp::call<void>(0x024D296Cu, course_info, 0u);
+            decomp::call<void>(0x024D2984u, course_info, 0xFFu);
+            decomp::call<void>(0x024D299Cu, course_info, 1u);
+        }
+    }
+
+    write_map_entry_fill_block(word_block_ea);
+    g_st8(self_ea + 0x1A4, 0);
+    g_st32(self_ea + 0x164, 0xEu);
+}
