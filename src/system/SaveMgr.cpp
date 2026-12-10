@@ -124,6 +124,203 @@ void store_play_seconds(uintptr_t game_data, uintptr_t record)
 
 }  // namespace
 
+namespace {
+
+u8 clamp_max_u8(u8 value, u8 max_value)
+{
+    return value > max_value ? max_value : value;
+}
+
+s8 clamp_max_s8(s8 value, s8 max_value)
+{
+    return value > max_value ? max_value : value;
+}
+
+void sanitize_record_player_setup_bytes(uintptr_t record)
+{
+    s8 byte49 = static_cast<s8>(guest_load8(record + 0x49u));
+    s8 byte4a = static_cast<s8>(guest_load8(record + 0x4au));
+    u8 byte4b = guest_load8(record + 0x4bu);
+
+    if (byte49 >= -1)
+    {
+        byte49 = clamp_max_s8(byte49, 6);
+        *reinterpret_cast<u8*>(record + 0x49u) = static_cast<u8>(byte49);
+
+        if (byte4a >= -1)
+        {
+            byte4a = clamp_max_s8(byte4a, 6);
+            *reinterpret_cast<u8*>(record + 0x4au) = static_cast<u8>(byte4a);
+        }
+        else
+        {
+            *reinterpret_cast<u8*>(record + 0x4au) = static_cast<u8>(-1);
+        }
+    }
+    else
+    {
+        *reinterpret_cast<u8*>(record + 0x49u) = static_cast<u8>(-1);
+
+        if (byte4a >= -1)
+        {
+            byte4a = clamp_max_s8(byte4a, 6);
+            *reinterpret_cast<u8*>(record + 0x4au) = static_cast<u8>(byte4a);
+        }
+        else
+        {
+            *reinterpret_cast<u8*>(record + 0x4au) = static_cast<u8>(-1);
+        }
+    }
+
+    if (byte4b > 5)
+        byte4b = 5;
+    *reinterpret_cast<u8*>(record + 0x4bu) = byte4b;
+}
+
+}  // namespace
+
+// Address: 0x029D727C
+void SaveMgr::sanitizeRecord(u8* record)
+{
+    const uintptr_t rec = reinterpret_cast<uintptr_t>(record);
+
+    u8 exists = guest_load8(rec);
+    if (exists > 1)
+        exists = 1;
+    *reinterpret_cast<u8*>(rec) = exists;
+    if (exists == 0)
+        return;
+
+    u8 mode = guest_load8(rec + 0x01u);
+    u8 coins = guest_load8(rec + 0x02u);
+    u8 field_byte3;
+    u8 field_byte4;
+
+    if (mode == 0)
+    {
+        field_byte4 = guest_load8(rec + 0x04u);
+        mode = 1;
+        field_byte3 = guest_load8(rec + 0x03u);
+        if (coins > 0x64)
+            coins = 0x64;
+        *reinterpret_cast<u8*>(rec + 0x01u) = mode;
+    }
+    else
+    {
+        if (mode > 4)
+            mode = 4;
+        field_byte3 = guest_load8(rec + 0x03u);
+        if (coins > 0x64)
+            coins = 0x64;
+        field_byte4 = guest_load8(rec + 0x04u);
+        *reinterpret_cast<u8*>(rec + 0x01u) = mode;
+    }
+
+    *reinterpret_cast<u8*>(rec + 0x02u) = coins;
+    field_byte3 = static_cast<u8>(field_byte3 & 1u);
+    *reinterpret_cast<u8*>(rec + 0x03u) = field_byte3;
+    if (field_byte4 > 8)
+        field_byte4 = 8;
+    *reinterpret_cast<u8*>(rec + 0x04u) = field_byte4;
+
+    u8 field_byte5 = clamp_max_u8(guest_load8(rec + 0x05u), 1);
+    *reinterpret_cast<u8*>(rec + 0x05u) = field_byte5;
+
+    u8 field_byte_a = static_cast<u8>(guest_load8(rec + 0x0au) & 0xFu);
+    u8 field_byte_b = clamp_max_u8(guest_load8(rec + 0x0bu), 2);
+    *reinterpret_cast<u8*>(rec + 0x0au) = field_byte_a;
+    *reinterpret_cast<u8*>(rec + 0x0bu) = field_byte_b;
+
+    for (u32 slot = 0; slot < 4; ++slot)
+    {
+        u8 life = clamp_max_u8(guest_load8(rec + 0x0cu + slot), 0x63);
+        u8 mode_byte = clamp_max_u8(guest_load8(rec + 0x10u + slot), 4);
+        u8 extra = static_cast<u8>(guest_load8(rec + 0x14u + slot) & 0x8Fu);
+        u8 bonus = clamp_max_u8(guest_load8(rec + 0x18u + slot), 0x63);
+
+        *reinterpret_cast<u8*>(rec + 0x0cu + slot) = life;
+        *reinterpret_cast<u8*>(rec + 0x10u + slot) = mode_byte;
+        *reinterpret_cast<u8*>(rec + 0x14u + slot) = extra;
+        *reinterpret_cast<u8*>(rec + 0x18u + slot) = bonus;
+    }
+
+    u8 field_byte1e = static_cast<u8>(guest_load8(rec + 0x1eu) & 0x1Fu);
+    u8 field_byte1f = static_cast<u8>(guest_load8(rec + 0x1fu) & 0x1Fu);
+    *reinterpret_cast<u8*>(rec + 0x1eu) = field_byte1e;
+    *reinterpret_cast<u8*>(rec + 0x1fu) = field_byte1f;
+
+    u32 masked_word2c = decomp::be32(rec + 0x2cu) & 0x3FFFFu;
+    decomp::be32(rec + 0x2cu) = masked_word2c;
+
+    u16 masked_half1c = static_cast<u16>(decomp::be16(rec + 0x1cu) & 0x1FFu);
+    decomp::be16(rec + 0x1cu) = masked_half1c;
+
+    u32 play_seconds = decomp::be32(rec + 0x30u);
+    if (play_seconds > kMaxPlaySeconds)
+        play_seconds = kMaxPlaySeconds;
+    decomp::be32(rec + 0x30u) = play_seconds;
+
+    u16 half44 = decomp::be16(rec + 0x44u);
+    if (half44 > 0x270Fu)
+        half44 = 0x270Fu;
+    decomp::be16(rec + 0x44u) = half44;
+
+    sanitize_record_player_setup_bytes(rec);
+
+    u8 byte4c = clamp_max_u8(guest_load8(rec + 0x4cu), 3);
+    u8 byte4d = clamp_max_u8(guest_load8(rec + 0x4du), 4);
+    u8 byte4e = clamp_max_u8(guest_load8(rec + 0x4eu), 0xEu);
+    u8 byte4f = static_cast<u8>(guest_load8(rec + 0x4fu) & 0x3u);
+    u8 byte51 = clamp_max_u8(guest_load8(rec + 0x51u), 1);
+    u8 byte52 = clamp_max_u8(guest_load8(rec + 0x52u), 0x63);
+    u8 byte53 = clamp_max_u8(guest_load8(rec + 0x53u), 0x63);
+    u8 byte54 = clamp_max_u8(guest_load8(rec + 0x54u), 1);
+    u8 byte56 = clamp_max_u8(guest_load8(rec + 0x56u), 4);
+    u8 byte57 = clamp_max_u8(guest_load8(rec + 0x57u), 1);
+    u8 byte58 = clamp_max_u8(guest_load8(rec + 0x58u), 1);
+    u8 byte59 = clamp_max_u8(guest_load8(rec + 0x59u), 1);
+    u8 byte5a = clamp_max_u8(guest_load8(rec + 0x5au), 5);
+    u8 byte5b = clamp_max_u8(guest_load8(rec + 0x5bu), 5);
+
+    *reinterpret_cast<u8*>(rec + 0x4cu) = byte4c;
+    *reinterpret_cast<u8*>(rec + 0x4du) = byte4d;
+    *reinterpret_cast<u8*>(rec + 0x4eu) = byte4e;
+    *reinterpret_cast<u8*>(rec + 0x4fu) = byte4f;
+    *reinterpret_cast<u8*>(rec + 0x51u) = byte51;
+    *reinterpret_cast<u8*>(rec + 0x52u) = byte52;
+    *reinterpret_cast<u8*>(rec + 0x53u) = byte53;
+    *reinterpret_cast<u8*>(rec + 0x54u) = byte54;
+    *reinterpret_cast<u8*>(rec + 0x56u) = byte56;
+    *reinterpret_cast<u8*>(rec + 0x57u) = byte57;
+    *reinterpret_cast<u8*>(rec + 0x58u) = byte58;
+    *reinterpret_cast<u8*>(rec + 0x59u) = byte59;
+    *reinterpret_cast<u8*>(rec + 0x5au) = byte5a;
+    *reinterpret_cast<u8*>(rec + 0x5bu) = byte5b;
+
+    for (u32 slot = 0; slot < 4; ++slot)
+    {
+        u8 value5c = clamp_max_u8(guest_load8(rec + 0x5cu + slot), 0x13);
+        u8 value60 = clamp_max_u8(guest_load8(rec + 0x60u + slot), 7);
+        *reinterpret_cast<u8*>(rec + 0x5cu + slot) = value5c;
+        *reinterpret_cast<u8*>(rec + 0x60u + slot) = value60;
+    }
+
+    for (u32 slot = 0; slot < 7; ++slot)
+    {
+        u8 value64 = clamp_max_u8(guest_load8(rec + 0x64u + slot), 3);
+        *reinterpret_cast<u8*>(rec + 0x64u + slot) = value64;
+    }
+
+    for (u32 slot = 0; slot < 0x0Au; ++slot)
+    {
+        u8 value14d = clamp_max_u8(guest_load8(rec + 0x14du + slot), 0xEu);
+        *reinterpret_cast<u8*>(rec + 0x14du + slot) = value14d;
+    }
+
+    u8 byte1fc = static_cast<u8>(guest_load8(rec + 0x1fcu) & 0x7Fu);
+    *reinterpret_cast<u8*>(rec + 0x1fcu) = byte1fc;
+}
+
 // Address: 0x029D7648
 void SaveMgr::applySaveFile(u8 file)
 {
