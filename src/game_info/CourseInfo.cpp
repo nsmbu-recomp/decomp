@@ -40,6 +40,14 @@ void CourseInfo::setNextFileNo(u8 fileNo)
     mCourseNext.file_no = fileNo;
 }
 
+// Address: 0x024D2984
+void CourseInfo::setNextNextGotoNo(u8 nextGotoNo)
+{
+    if (mCourseNext.next_goto_no != mCourseNow.next_goto_no)
+        return;
+    mCourseNext.next_goto_no = nextGotoNo;
+}
+
 // Address: 0x024D29A4
 void CourseInfo::copyNextWorldNoAndCourseNo()
 {
