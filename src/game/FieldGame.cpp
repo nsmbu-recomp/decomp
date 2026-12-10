@@ -1,6 +1,46 @@
 #define NSMBU_DECOMP_GUEST_CTORS 1
 #include <game/FieldGame.h>
 
+// Address: 0x024BAC50
+u32 sub_024BAC50(void* storage)
+{
+    uintptr_t block = reinterpret_cast<uintptr_t>(storage);
+    if (block == 0)
+    {
+        block = reinterpret_cast<uintptr_t>(decomp::call<void*>(0x029F1594u, 0x14u));
+        if (block == 0)
+            return 0;
+    }
+
+    const u32 block_ea = static_cast<u32>(block);
+    u8* const check_point = reinterpret_cast<u8*>(block);
+
+    decomp::be32(block_ea) = static_cast<u32>(-1);
+    check_point[4] = 0;
+    check_point[6] = 0;
+    decomp::be32(block_ea + 8u) = 0;
+    check_point[7] = 0;
+    check_point[5] = 0;
+
+    if (static_cast<u32>(block + 0xCu) == 0u)
+        (void)decomp::call<void*>(0x029F1594u, 2u);
+    if (static_cast<u32>(block + 0xEu) == 0u)
+        (void)decomp::call<void*>(0x029F1594u, 2u);
+    if (static_cast<u32>(block + 0x10u) == 0u)
+        (void)decomp::call<void*>(0x029F1594u, 3u);
+
+    for (s32 index = 0; index < 2; ++index)
+        check_point[0xC + index] = static_cast<u8>(-1);
+
+    for (s32 index = 0; index < 2; ++index)
+        check_point[0xE + index] = 0;
+
+    for (s32 index = 0; index < 3; ++index)
+        check_point[0x10 + index] = static_cast<u8>(-1);
+
+    return static_cast<u32>(block);
+}
+
 // Address: 0x024BAD4C
 void FieldGameData::clearCheckPoint()
 {
