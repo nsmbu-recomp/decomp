@@ -174,6 +174,21 @@ void FieldGameData::setCheckPoint(s32 index, u8 entry_c, u8 entry_e, u32 word_at
     copy_banner_into_checkpoint(self_ea + 0x10u, banner_ea);
 }
 
+// Address: 0x024C1F50
+void FieldGameData::sub_024C1F50(void* record_character_words)
+{
+    u32 record_cursor_ea =
+        static_cast<u32>(reinterpret_cast<uintptr_t>(record_character_words)) - 4u;
+
+    for (s32 slot_index = 0; slot_index < 4; ++slot_index)
+    {
+        record_cursor_ea += 4u;
+        const u32 character = static_cast<u32>(decomp::be32(record_cursor_ea));
+        const s32 found_slot = decomp::call<s32>(0x024C1DF0u, this, character);
+        decomp::call<void>(0x024C1E8Cu, this, slot_index, found_slot);
+    }
+}
+
 // Address: 0x024C1FC4
 void FieldGameData::sub_024C1FC4(u8 record_10, u8 record_11, u8 record_12, u8 record_13)
 {
