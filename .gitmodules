@@ -1,3 +1,9 @@
 [submodule "include"]
 	path = include
 	url = https://github.com/aboood40091/NSMBU-Headers.git
+[submodule "lib/sead"]
+	path = lib/sead
+	url = https://github.com/aboood40091/sead.git
+[submodule "lib/ffl"]
+	path = lib/ffl
+	url = https://github.com/aboood40091/ffl.git

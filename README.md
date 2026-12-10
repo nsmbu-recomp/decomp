@@ -4,5 +4,7 @@ The scope of this project is unclear. Initially, it was just the decompilation o
 See Sead for matching policy.  
 
 ## Dependencies
-* [Sead](https://github.com/aboood40091/sead) and included packages "agl" and "nw_ptcl" (and their dependencies).  
-* [FFL](https://github.com/aboood40091/ffl).  
+This checkout vendors the two dependencies as submodules.
+
+* [Sead](https://github.com/aboood40091/sead) is `lib/sead`. It includes the packages agl and nw_ptcl. Its Eft add-in is a nested submodule.
+* [FFL](https://github.com/aboood40091/ffl) is `lib/ffl`. Its ninTexUtils tool is a nested submodule.
