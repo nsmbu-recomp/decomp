@@ -96,6 +96,12 @@ bool sub_024D384C(u32 course_no)
     return false;
 }
 
+// Address: 0x024D3890
+bool sub_024D3890(u32 course_no)
+{
+    return course_no == 0x39u;
+}
+
 // Address: 0x024D3888
 bool CourseInfo::sub_024D3888() const
 {
