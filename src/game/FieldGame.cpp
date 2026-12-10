@@ -64,6 +64,36 @@ void clear_banner_bytes(u32 banner_ea)
     g_st8(banner_ea + 2, static_cast<u8>(-1));
 }
 
+void copy_banner_into_checkpoint(u32 checkpoint_banner_ea, u32 banner_ea)
+{
+    s32 index = 0;
+    while (true)
+    {
+        const u8 value = g_ld8(banner_ea + static_cast<u32>(index));
+        if (static_cast<u32>(index) >= 3u)
+        {
+            index += 1;
+            if (index == 3)
+            {
+                g_st8(checkpoint_banner_ea, value);
+                return;
+            }
+            if (index >= 3)
+                return;
+            continue;
+        }
+        g_st8(checkpoint_banner_ea + static_cast<u32>(index), value);
+        index += 1;
+        if (index == 3)
+            return;
+        if (index >= 3)
+        {
+            g_st8(checkpoint_banner_ea, value);
+            return;
+        }
+    }
+}
+
 void copy_checkpoint_banner(u32 banner_ea, u32 checkpoint_banner_ea)
 {
     s32 index = 0;
@@ -110,6 +140,39 @@ void write_map_entry_fill_block(u32 block_ea)
 }
 
 }  // namespace
+
+// Address: 0x024BADF4
+void FieldGameData::setCheckPoint(s32 index, u8 entry_c, u8 entry_e, u32 word_at_8, u8 world, u8 course,
+                                  u8 file, u32 goto_no, const u8* banner)
+{
+    (void)goto_no;
+    (void)banner;
+
+    const u32 self_ea = guest_ea(this);
+    const u32 sp = decomp::guest_gpr(1);
+    const u8 goto_byte = g_ld8(sp + 0xBu);
+    const u32 banner_ea = static_cast<u32>(decomp::be32(sp + 0xCu));
+
+    g_st32(self_ea, static_cast<u32>(index));
+
+    u32 slot_c_ea = self_ea + 0xCu;
+    u32 slot_e_ea = self_ea + 0xEu;
+    if (static_cast<u32>(index) < 2u)
+    {
+        slot_c_ea += static_cast<u32>(index);
+        slot_e_ea += static_cast<u32>(index);
+    }
+    g_st8(slot_c_ea, entry_c);
+    g_st8(slot_e_ea, entry_e);
+
+    g_st8(self_ea + 6u, file);
+    g_st32(self_ea + 8u, word_at_8);
+    g_st8(self_ea + 5u, course);
+    g_st8(self_ea + 4u, world);
+    g_st8(self_ea + 7u, goto_byte);
+
+    copy_banner_into_checkpoint(self_ea + 0x10u, banner_ea);
+}
 
 // Address: 0x024C2230
 void FieldGameData::sub_024C2230(u32 mode_unused)
