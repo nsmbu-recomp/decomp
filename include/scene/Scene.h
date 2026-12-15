@@ -120,3 +120,7 @@ protected:
     u32                                         _80;
 };
 static_assert(sizeof(Scene) == 0x84, "Scene size mismatch");
+
+// Plays scene-transition BGM when setNextScene queues a new task.
+// Address: 0x02029B9C
+void sub_02029B9C(const sead::TaskClassID* next_scene, u32 snd_param_unused);

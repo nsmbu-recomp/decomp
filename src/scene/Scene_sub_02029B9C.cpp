@@ -64,54 +64,26 @@ inline void cr0_rc(uint8_t* cr, uint8_t xer_so, uint32_t v)
 }  // namespace
 
 
+
+// Scene-transition BGM dispatch for setNextScene. Compares the queued TaskClassID
+// against known task factories (and string IDs) and calls GameAudio::changeSceneBgm
+// (0x02028898) with a transition index.
+
 // Address: 0x02029B9C
 void sub_02029B9C(const sead::TaskClassID* next_scene, u32 snd_param_unused)
 {
-    uint32_t r0 = 0, r3 = 0, r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0;
+    (void)snd_param_unused;
+    uint32_t r0 = 0, r3 = decomp::guest_gpr(3), r4 = decomp::guest_gpr(4), r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0;
     uint32_t r11 = 0, r12 = 0, r22 = 0, r23 = 0, r24 = 0, r25 = 0, r26 = 0, r27 = 0;
     uint32_t r28 = 0, r29 = 0, r30 = 0, r31 = 0;
     uint32_t sp = decomp::guest_gpr(1);
     uint32_t ctr = 0;
     uint8_t cr[32]{};
     uint8_t xer_so = 0;
-    double f0 = 0.0;
-    double f13 = 0.0;
-
-    for (int gpr_idx = 0; gpr_idx < 32; ++gpr_idx)
-    {
-        uint32_t const v = decomp::guest_gpr(gpr_idx);
-        switch (gpr_idx)
-        {
-        case 0: r0 = v; break;
-        case 3: r3 = v; break;
-        case 4: r4 = v; break;
-        case 5: r5 = v; break;
-        case 6: r6 = v; break;
-        case 7: r7 = v; break;
-        case 8: r8 = v; break;
-        case 9: r9 = v; break;
-        case 10: r10 = v; break;
-        case 11: r11 = v; break;
-        case 12: r12 = v; break;
-        case 22: r22 = v; break;
-        case 23: r23 = v; break;
-        case 24: r24 = v; break;
-        case 25: r25 = v; break;
-        case 26: r26 = v; break;
-        case 27: r27 = v; break;
-        case 28: r28 = v; break;
-        case 29: r29 = v; break;
-        case 30: r30 = v; break;
-        case 31: r31 = v; break;
-        default: break;
-        }
-    }
-    sp = decomp::guest_gpr(1);
 
 
     { uint32_t ea = sp + 0xFFFFFE90u; g_st32(ea, sp); sp = ea; } /* 02029B9C: 9421FE90 */
-    { uint32_t ea = sp + 0x00000158u; g_st32(ea + 0, r26); g_st32(ea + 4, r27); g_st32(ea + 8, r28); g_st32(ea + 12, r29); g_st32(ea + 16, r30); g_st32(ea + 20, r31); } /* 02029BA0: BF410158 */
-    /* mflr */ /* 02029BA4: 7C0802A6 */
+    { uint32_t ea = sp + 0x00000158u; g_st32(ea + 0, r26); g_st32(ea + 4, r27); g_st32(ea + 8, r28); g_st32(ea + 12, r29); g_st32(ea + 16, r30); g_st32(ea + 20, r31); } /* 02029BA0: BF410158 */ /* 02029BA4: 7C0802A6 */
     g_st32(sp + 0x00000174u, r0); /* 02029BA8: 90010174 */
     r31 = r3; /* 02029BAC: 7C7F1B78 */
     r0 = g_ld32(r31 + 0x00000000u); /* 02029BB0: 801F0000 */
