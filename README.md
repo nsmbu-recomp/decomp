@@ -21,5 +21,11 @@ Upstream remotes and the pull workflow are documented in the nsmbu-recomp `decom
   Its [ninTexUtils](https://github.com/aboood40091/ninTexUtils) tool is vendored at `tools/ninTexUtils`.
 * [G3d](https://github.com/nsmbu/G3d), [Lyt](https://github.com/nsmbu/Lyt), [Snd](https://github.com/nsmbu/Snd), [Sys](https://github.com/nsmbu/Sys), and [Eft](https://github.com/nsmbu/Eft) are the NintendoWare libraries used by the decomp build.
 
-Clone or update this tree through the parent repo's `vendor/decomp` submodule.
-Run `git submodule update --init vendor/decomp` from the port root before a decomp build.
+Clone or update this tree through the parent repo's `vendor/decomp` submodule (branch **master**).
+From the port root:
+
+```bash
+git submodule update --init vendor/decomp
+git -C vendor/decomp checkout master
+git -C vendor/decomp pull --ff-only
+```
