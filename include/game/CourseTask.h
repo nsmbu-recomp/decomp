@@ -6,6 +6,34 @@
 #include <framework/seadTaskMgr.h>
 
 class GamesceneBase;
+class StaffCreditScene;
+class TimeUp;
+class CourseClear;
+class ChallengeClear;
+class ChallengeFailure;
+class ShadowStartMessage;
+class ShadowFail;
+class ShadowClear;
+class ModelPlayStandByScene;
+class ChallengeStandByScene;
+class MovieFrame;
+class DRCmodeWindow;
+class SetUpBtn;
+class RecordList;
+class BaloonGuide;
+class ResultFree;
+class TitleLayout;
+class SkipLayout;
+class SpeedUp;
+class CoinEditTutorial;
+class AttentionScreen;
+
+// A Wii U pointer is four bytes. A host pointer is wider, so the slot stays a u32.
+template <typename T>
+struct GuestPtr
+{
+    u32 addr;
+};
 
 // vtbl Address: 0x100B734C
 class CourseTask : public sead::CalculateTask
@@ -91,10 +119,37 @@ public:
         return mExeFrame;
     }
 
+    /**
+     * @brief Course-task virtual prepare: syncs CourseInfo and FieldGameData, UI/checkpoint
+     *        state, resource packs, and subsystem singletons before course calculate runs.
+     * @par Address: 0x024BD86C
+     */
+    void prepare();
+
 private:
-    bool            mCourseRestart;
-    GamesceneBase*  mGamescene;
-    u32             _d0[(0x124 - 0xD0) / sizeof(u32)];
+    bool                                mCourseRestart;
+    GamesceneBase*                      mGamescene;
+    GuestPtr<StaffCreditScene>          mStaffCreditScene;
+    GuestPtr<TimeUp>                    mTimeUp;
+    GuestPtr<CourseClear>               mCourseClear;
+    GuestPtr<ChallengeClear>            mChallengeClear;
+    GuestPtr<ChallengeFailure>          mChallengeFailure;
+    GuestPtr<ShadowStartMessage>        mShadowStartMessage;
+    GuestPtr<ShadowFail>                mShadowFail;
+    GuestPtr<ShadowClear>               mShadowClear;
+    GuestPtr<ModelPlayStandByScene>     mModelPlayStandByScene;
+    GuestPtr<ChallengeStandByScene>     mChallengeStandByScene;
+    GuestPtr<MovieFrame>                mMovieFrame;
+    GuestPtr<DRCmodeWindow>             mDRCmodeWindow;
+    GuestPtr<SetUpBtn>                  mSetUpBtn;
+    GuestPtr<RecordList>                mRecordList;
+    GuestPtr<BaloonGuide>               mBaloonGuide;
+    GuestPtr<ResultFree>                mResultFree;
+    GuestPtr<TitleLayout>               mTitleLayout;
+    GuestPtr<SkipLayout>                mSkipLayout;
+    GuestPtr<SpeedUp>                   mSpeedUp;
+    GuestPtr<CoinEditTutorial>          mCoinEditTutorial;
+    GuestPtr<AttentionScreen>           mAttentionScreen;
     FieldGameData   mGameData;
     u32             _308[(0x44C - 0x308) / sizeof(u32)];
     u32             mExeFrame;

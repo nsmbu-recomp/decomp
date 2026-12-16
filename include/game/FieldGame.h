@@ -54,6 +54,15 @@ public:
         return mGameMode;
     }
 
+    // Address: 0x024C2044
+    void clearAllPlayerCoinNums();
+
+    // Address: 0x024BAD4C
+    void clearCheckPoint();
+
+    // Address: 0x024BADCC
+    s32 getCheckPointIndexIfMatches(s32 world_no, s32 course_no) const;
+
     InfoStats& getStatsData()
     {
         return mStatsData;

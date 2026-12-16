@@ -59,6 +59,12 @@ public:
     // Address: 0x024D299C
     void setNextSceneEnterType(u32);
 
+    // Address: 0x024D29A4
+    void copyNextWorldNoAndCourseNo();
+
+    // Address: 0x024D29B8
+    u32 applyNextFileGotoFromCourseData();
+
     // Address: 0x024D3910
     bool isShortPlay() const;
 
@@ -67,6 +73,12 @@ public:
 
     // Address: 0x024D3940
     bool isTitle() const;
+
+    // Address: 0x024D3888
+    bool sub_024D3888() const;
+
+    // Address: 0x024D38B4
+    bool sub_024D38B4() const;
 
 private:
     struct
