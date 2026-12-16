@@ -19,10 +19,10 @@ Recount from [port-added-functions.md](port-added-functions.md) when that list c
 | FieldGame / FieldPlayerData / InfoStats | 14 | 0 |
 | CourseTask | 1 | 0 |
 | Scene / MainGame / SaveMgr / ResMgr | 13 | 0 |
-| Boss demo (FinalKoopa path) | 5 | 20 |
+| Boss demo (FinalKoopa path) | 5 | 19 |
 | PlayerPosTable / PlayerMgr helpers | 0 | 9 |
 | State dispatch (layout notes) | 0 | 3 (documented) |
-| **Total (excl. state notes)** | **50** | **29** |
+| **Total (excl. state notes)** | **50** | **28** |
 
 ## Focus
 
@@ -38,6 +38,13 @@ FieldGame checkpoint and coin helpers are already decompiled.
 
 ## Recently landed
 
+- `FinalKoopaDemo::checkBattleStDemo` (`0x020944B4`) sketched: unconditional true so Ready always passes the BattleStDemo vtbl gate for finale demo.
+- `FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_` (`0x02093EBC`) sketched: four-slot `PlayerPosTable::mPosPtr` walk; true when any slot X ≥ `mDemoScrollX - 48` (position pointers, no null check).
+- `FinalKoopaDemo::initialize` (`0x02093FB8`) sketched: `mDemoScrollX = BgScrollMgr scroll limit @ +0xD0 + 176` for finale walk-in / Ready scroll gate.
+- `FinalKoopaDemo::bossSearch` / `FinalKoopaJr::findForDemo_` (`0x02093F20`) sketched: `ActorMgr::find` profile 725; `Actor` vtbl `+0xC` alive gate; same code as Jr static (Ready boss slot is Jr, not FinalKoopa 374).
+- `SaveMgr::writePersonalSavedata` (`0x029D9CBC`) sketched: state-6 save of 8-byte `mPersonalSavedata` to `save_act://rp_personal_savedata.dat` with CRC recompute and write-error handling.
+- `SaveMgr::readPersonalSavedata` (`0x029D9AD8`) sketched: state-5 load of `save_act://rp_personal_savedata.dat` into `mPersonalSavedata` with CRC check and version normalize.
+- `SaveMgr::startWritePersonalSavedata` (`0x029D8394`) sketched: state-6 kicker for `save_act://rp_personal_savedata.dat` when `mStatus` is ready.
 - `SaveMgr::startReadPersonalSavedata` kicks delegate-thread state `5` for `save_act://rp_personal_savedata.dat`.
 - `SaveMgr::clearPersonalSavedata` zeros the personal-save buffer via `OSBlockSet`.
 - `SaveMgr::normalizePersonalSavedataVersion` clamps loaded personal-save version to `2`.

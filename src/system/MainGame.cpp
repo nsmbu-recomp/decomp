@@ -38,7 +38,7 @@ void sync_reset_main_game_ppc_regs(uintptr_t game, std::initializer_list<std::pa
 void resetMainGameRunState()
 {
     uintptr_t game = static_cast<uintptr_t>(decomp::be32(kMainGameInstanceEa));
-    // Match stwu r1, -0x40(r1) at 0x029CF2D0 for stack-backed Mii argument blocks.
+    // Match the 0x40-byte stack frame at 0x029CF2D0 for stack-backed Mii argument blocks.
     uintptr_t sp = decomp::guest_gpr(1) - 0x40u;
     uintptr_t personal = game + 0x21DF8u;
     const u32 zero = 0;

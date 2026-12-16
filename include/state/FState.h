@@ -20,7 +20,7 @@ public:
 
     T& getObject() const { return mObject; }
 
-    // Address: 0x0200AF48 — @c lwz r3, 8(r3); blr
+    // Address: 0x0200AF48 — returns @c mStateID.
     const StateID* getStateID() const override { return mStateID; }
     void setStateID(const FStateID<T>* state_id) { mStateID = state_id; }
 

@@ -180,7 +180,7 @@ bool CourseInfo::sub_024D3888() const
 {
     const u8 course_no =
         *reinterpret_cast<const u8*>(reinterpret_cast<uintptr_t>(this) + 0x11u);
-    return decomp::call<bool>(0x024D384Cu, static_cast<uint32_t>(course_no));
+    return sub_024D384C(static_cast<uint32_t>(course_no));
 }
 
 // Address: 0x024D38B4
@@ -188,7 +188,7 @@ bool CourseInfo::sub_024D38B4() const
 {
     const u8 course_no =
         *reinterpret_cast<const u8*>(reinterpret_cast<uintptr_t>(this) + 0x11u);
-    return decomp::call<bool>(0x024D3890u, static_cast<uint32_t>(course_no));
+    return sub_024D3890(static_cast<uint32_t>(course_no));
 }
 
 // Address: 0x024D3928
@@ -196,7 +196,8 @@ bool CourseInfo::isStaffCredit() const
 {
     const u8 course_no =
         *reinterpret_cast<const u8*>(reinterpret_cast<uintptr_t>(this) + 0x11u);
-    return decomp::call<bool>(0x024D3918u, static_cast<uint32_t>(course_no));
+    // Readable same-file call; autoglue rewrites to decomp::call for the harness call log.
+    return sub_024D3918(static_cast<uint32_t>(course_no));
 }
 
 // Address: 0x024D3940
@@ -204,5 +205,9 @@ bool CourseInfo::isTitle() const
 {
     const u8 course_no =
         *reinterpret_cast<const u8*>(reinterpret_cast<uintptr_t>(this) + 0x11u);
-    return decomp::call<bool>(0x024D3930u, static_cast<uint32_t>(course_no));
+    return sub_024D3930(static_cast<uint32_t>(course_no));
 }
+
+/* NSMBU glue (tools/verify/autoglue.py)
+# Phase A: no data/str lines yet. Opt-in so sub_XXXXXXXX call sites become decomp::call.
+*/

@@ -20,6 +20,29 @@ Also refresh [docs/progress.md](docs/progress.md) on the same change.
 
 ### Decompiled
 
+- **CourseInfo** tail helpers (`0x024D3888`, `0x024D38B4`, `0x024D3928`, `0x024D3940`).
+  Readable same-file `sub_*` calls.
+  Parent `tools/verify/autoglue.py` rewrites them to `decomp::call` under an `/* NSMBU glue` block.
+  Verify still `100/100 ok`.
+
+### Sketched
+
+- **FinalKoopaDemo::checkBattleStDemo** (`0x020944B4`). Vtbl `+0x204`: always returns true; no base `BossDemo` battle-start predicate on the finale demo path.
+
+- **FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_** (`0x02093EBC`). Ready gate: compares each of four `PlayerPosTable::mPosPtr` slot X values against `mDemoScrollX - 48`; returns true on first slot with X ≥ threshold; no null skip on pointers.
+
+- **FinalKoopaDemo::initialize** (`0x02093FB8`). Seeds `mDemoScrollX` from `BgScrollMgr` field `+0xD0` plus `FinalKoopaDemo_cDemoScrollXBias` (176); no base `BossDemo::initialize` call.
+
+- **FinalKoopaDemo::bossSearch** / **FinalKoopaJr::findForDemo_** (`0x02093F20`). `ActorMgr::find` profile 725 (`cProfileID_FinalKoopaJr`); lazy `ActorFindFunc` init @ `0x101F9CBC`/`0x101F9CC0`; clears hit unless `Actor` vtbl `+0xC` returns true — shared with Jr static, not `findFinalKoopaBossForDemo_` (374).
+
+- **SaveMgr::writePersonalSavedata** (`0x029D9CBC`). Delegate-thread state `6` body: recompute CRC on `mPersonalSavedata`, open `save_act://rp_personal_savedata.dat` for write, write 8 bytes, set `mWriteError`, finish and reset status.
+
+- **SaveMgr::readPersonalSavedata** (`0x029D9AD8`). Delegate-thread state `5` body: open `save_act://rp_personal_savedata.dat`, read 8 bytes into `mPersonalSavedata`, verify CRC trailer, then normalize version.
+
+- **SaveMgr::startWritePersonalSavedata** (`0x029D8394`). When idle, sets writing status and posts delegate-thread message `6` to save personal save data.
+
+### Decompiled
+
 - **SaveMgr::startReadPersonalSavedata** (`0x029D82D4`). When idle, sets reading status and posts delegate-thread message `5` to load personal save data.
 
 - **SaveMgr::clearPersonalSavedata** (`0x029D6F54`). Zeros the 8-byte `mPersonalSavedata` buffer through `OSBlockSet`.

@@ -488,8 +488,8 @@ void FieldGameData::sub_024C2230(u32 mode_unused)
 
     decomp::call<void>(0x024C203Cu, this, 0u);
     g_st32(self_ea + 0x138, 0);
-    /* PPC does not mr r3,r31 before clearAllPlayerCoinNums; harness void mocks
-     * leave the mock return in r3, so the next BL records that value. */
+    /* clearAllPlayerCoinNums does not restore the prior this pointer before return;
+     * harness void mocks leave the mock return in guest GPR 3, so the next call records that value. */
     decomp::call<void>(0x024C2044u,
                        reinterpret_cast<void*>(static_cast<uintptr_t>(decomp::guest_gpr(3))));
 

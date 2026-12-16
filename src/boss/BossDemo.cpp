@@ -7,7 +7,7 @@ bool BossDemo::execute()
 {
     // Retail passes @c this+0x17B0 (= @c &mStateMgr.mMethod) to @c StateMethod::executeStateMethod @ 0x029C4A80.
     executeState();
-    return true; // li r3, 1 @ 0202E598
+    return true;
 }
 
 // Address: 0x0202E754

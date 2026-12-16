@@ -44,7 +44,7 @@ public:
 private:
     u32                             _00[0x0C / sizeof(u32)];
     sead::SafeArray<PlayerObject*, cPlayerNum>    mPlayerObject;   // +0x10
-    sead::SafeArray<sead::Vector3f*, cPlayerNum>  mPosPtr;         // +0x20 → @c Actor::mPos (@c 0x6C); @c lfs 0(ptr) == X
+    sead::SafeArray<sead::Vector3f*, cPlayerNum>  mPosPtr;         // +0x20 → @c Actor::mPos (@c 0x6C); @c pos->x
     sead::SafeArray<f32*, cPlayerNum>           mSpeedComponentPtr; // +0x30 → actor +0x78
     u16                             mActiveMask;                   // +0x42 — bit @c player_no set in @c registerPlayer_
 };

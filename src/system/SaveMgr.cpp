@@ -448,6 +448,58 @@ void SaveMgr::startReadPersonalSavedata()
                        static_cast<u32>(sead::MessageQueue::cNoBlock));
 }
 
+// Address: 0x029D9AD8
+void SaveMgr::readPersonalSavedata()
+{
+    /* Sketch:
+     * open save_act for read: path "save_act://rp_personal_savedata.dat".
+     * if open failed:
+     *   mReadError = FileDeviceUnavailable (1)
+     *   clearPersonalSavedata()
+     *   finish / close; return
+     * read 8 bytes into mPersonalSavedata
+     * if read failed:
+     *   mReadError = FileUnavailable (-1); finish; return
+     * if bytes read != 8:
+     *   mReadError = FileInvalid (-2); finish; return
+     * mReadError = OK
+     * if !verifyCrcTrailer(mPersonalSavedata, 8) @ 0x029E2924:
+     *   clearPersonalSavedata()
+     *   mReadError = FileInvalid (-2)
+     * normalizePersonalSavedataVersion()
+     * finish / unmount; return
+     */
+}
+
+// Address: 0x029D8394
+void SaveMgr::startWritePersonalSavedata()
+{
+    /* Sketch:
+     * if mStatus != Ready:
+     *   return
+     * mStatus = Writing (2)
+     * mDelegateThread->sendMessage(6, cNoBlock)
+     */
+}
+
+// Address: 0x029D9CBC
+void SaveMgr::writePersonalSavedata()
+{
+    /* Sketch:
+     * recomputeCrcTrailer(mPersonalSavedata, 8) @ 0x029E2994
+     * open save_act for write: path "save_act://rp_personal_savedata.dat"
+     * if open failed:
+     *   mWriteError = FileDeviceUnavailable (-1)
+     *   mStatus = Ready; finish; return
+     * write 8 bytes from mPersonalSavedata
+     * if write failed or bytes written != 8:
+     *   mWriteError = FileWriteFailed (-2); finish; return
+     * mWriteError = OK
+     * flush / sync; if sync fails set mWriteError = FileWriteFailed (-2)
+     * finish; mStatus = Ready; unmount; return
+     */
+}
+
 // Address: 0x029D9ABC
 void SaveMgr::normalizePersonalSavedataVersion()
 {

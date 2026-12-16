@@ -455,6 +455,15 @@ public:
     // Address: 0x029D82D4
     void startReadPersonalSavedata();
 
+    // Address: 0x029D9AD8
+    void readPersonalSavedata();
+
+    // Address: 0x029D8394
+    void startWritePersonalSavedata();
+
+    // Address: 0x029D9CBC
+    void writePersonalSavedata();
+
     // Address: 0x029D9ABC
     void normalizePersonalSavedataVersion();
 

@@ -82,6 +82,9 @@ Source: `src/game/CourseTask.cpp` (handwritten structured body).
 | `SaveMgr::clearPersonalSavedata` | `0x029D6F54` | Decompiled |
 | `SaveMgr::setPersonalSavedataVersion` | `0x029D8264` | Decompiled |
 | `SaveMgr::startReadPersonalSavedata` | `0x029D82D4` | Decompiled |
+| `SaveMgr::readPersonalSavedata` | `0x029D9AD8` | Sketched |
+| `SaveMgr::startWritePersonalSavedata` | `0x029D8394` | Sketched |
+| `SaveMgr::writePersonalSavedata` | `0x029D9CBC` | Sketched |
 | `SaveMgr::normalizePersonalSavedataVersion` | `0x029D9ABC` | Decompiled |
 
 Sources: `src/scene/Scene.cpp`, `Scene_sub_02029B9C.cpp`, `src/system/MainGame.cpp`, `SaveMgr.cpp`, `ResMgr.cpp`.
@@ -110,10 +113,10 @@ Sources: `src/scene/Scene.cpp`, `Scene_sub_02029B9C.cpp`, `src/system/MainGame.c
 | `FinalKoopaDemo::finalizeState_BattleStDemo` | `0x02092EDC` | Declared |
 | `FinalKoopaDemo::findFinalKoopaBossForDemo_` | `0x02092FA0` | Declared |
 | `FinalKoopaDemo::executeState_BattleEdDemo` | `0x020933A0` | Declared |
-| `FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_` | `0x02093EBC` | Declared |
-| `FinalKoopaDemo::bossSearch` / `FinalKoopaJr::findForDemo_` | `0x02093F20` | Declared |
-| `FinalKoopaDemo::initialize` | `0x02093FB8` | Declared |
-| `FinalKoopaDemo::checkBattleStDemo` | `0x020944B4` | Declared |
+| `FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_` | `0x02093EBC` | Sketched |
+| `FinalKoopaDemo::bossSearch` / `FinalKoopaJr::findForDemo_` | `0x02093F20` | Sketched |
+| `FinalKoopaDemo::initialize` | `0x02093FB8` | Sketched |
+| `FinalKoopaDemo::checkBattleStDemo` | `0x020944B4` | Sketched |
 | `checkFinalKoopaDemoStoryGate_` | `0x0290FFA8` | Declared |
 | `Prof_24A::Prof_24A` | `0x029DC604` | Declared |
 | `Prof_24A::create` | `0x029DC7E4` | Declared |

@@ -44,7 +44,7 @@ protected:
     /// Vtbl @c +0x1f4 / Ready gate before BattleStDemo (Address: 0x02093EBC).
     /// Walks four entries of @c PlayerPosTable::instance()->mPosPtr (@c *(PlayerPosTable**)0x101E1E14 → @c +0x20).
     /// Each entry is @c &PlayerObject::mPos, **not** a @c PlayerObject* (contrast @c PlayerMgr::mPlayerObject @c 0x101E6994+0x20,
-    /// where X is @c lfs @c 0x6c(actor)). Returns @c true when any slot's @c lfs @c 0(mPosPtr[i]) is **≥**
+    /// where X is at actor+0x6c). Returns @c true when any slot's @c pos->x is **≥**
     /// @c mDemoScrollX - FinalKoopaDemo_cDemoScrollXLead (Y/Z ignored). No null check on @c mPosPtr[i] (unlike
     /// @c checkAllPlayersAtDemoWalkTargets_, which null-skips @c PlayerMgr actors); retail relies on unused slots
     /// keeping @c PlayerPosTable_cEmptyPosSentinel until a player registers, and on the table being inited before Ready.
