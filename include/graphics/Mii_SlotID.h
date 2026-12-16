@@ -20,7 +20,9 @@ public:
 public:
     SlotID()
     {
+#if !(defined(NSMBU_DECOMP_GUEST_CTORS) && NSMBU_DECOMP_GUEST_CTORS)
         setValue(cSource_Num, 0);
+#endif
     }
 
     SlotID(u32 value)

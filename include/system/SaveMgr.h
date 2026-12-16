@@ -5,6 +5,15 @@
 #include <nn/ffl.h>
 #include <math/seadVector.h>
 
+/* FFL only forward-declares FFLStoreData; SaveData embeds one (0x60 bytes). */
+#ifndef NSMBU_FFLSTOREDATA_DEFINED
+#define NSMBU_FFLSTOREDATA_DEFINED
+struct FFLStoreData
+{
+    u8 data[0x60];
+};
+#endif
+
 struct SaveData
 {
     struct Header
@@ -374,8 +383,6 @@ struct SaveData
 };
 static_assert(sizeof(SaveData) == 0xB134, "SaveData size mismatch");
 
-struct FFLStoreData;
-
 class SaveMgr
 {
     SEAD_SINGLETON_DISPOSER(SaveMgr)
@@ -421,6 +428,15 @@ public:
     }
 
     const FFLStoreData& getStoreData(s32 index) const;
+
+    // Address: 0x029D7200
+    void writeDefaultPlayerCharacterTables(void* field_game_data);
+
+    // Address: 0x029D727C
+    void sanitizeRecord(u8* record);
+
+    // Address: 0x029D7648
+    void applySaveFile(u8 file);
 
     void startSaveGame(u8 file);
     void startQuickSaveGame(u8 file);

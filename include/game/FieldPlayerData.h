@@ -24,3 +24,6 @@ struct FieldPlayerData
     u32             _3c[(0x48 - 0x3C) / sizeof(u32)];
 };
 static_assert(sizeof(FieldPlayerData) == 0x48);
+
+// Address: 0x024C27B8
+u32 sub_024C27B8(void* storage);

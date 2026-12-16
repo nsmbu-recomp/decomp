@@ -69,7 +69,7 @@ public:
     Scene();
 
     // Address: 0x02994164
-    bool setNextScene(sead::TaskBase* src_task, const sead::TaskClassID& next_scene, u32 fader_info = FaderInfo::make(0, 0), u32 snd_param_unused = 0);
+    bool setNextScene(sead::TaskBase* src_task, const sead::TaskClassID* next_scene, u32 fader_info = FaderInfo::make(0, 0), u32 snd_param_unused = 0);
 
     // Address: 0x029941D0
     bool setCourse_Story(sead::TaskBase* src_task, s32 world_no, s32 course_no);

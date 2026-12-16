@@ -11,7 +11,9 @@ class Bitfield
 public:
     Bitfield()
     {
+#if !(defined(NSMBU_DECOMP_GUEST_CTORS) && NSMBU_DECOMP_GUEST_CTORS)
         reset();
+#endif
     }
 
     void copy(const Bitfield<BitNum>& rhs)

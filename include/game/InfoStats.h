@@ -25,3 +25,6 @@ private:
     u32 mMoon3UpNum;
 };
 static_assert(sizeof(InfoStats) == 0x38);
+
+// Address: 0x024C41B4
+u32 sub_024C41B4(void* storage);

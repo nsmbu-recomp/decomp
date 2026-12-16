@@ -54,6 +54,9 @@ public:
         return mGameMode;
     }
 
+    // Address: 0x024C203C
+    void setCoinNum(s32 num);
+
     // Address: 0x024C2044
     void clearAllPlayerCoinNums();
 
@@ -62,6 +65,25 @@ public:
 
     // Address: 0x024BADCC
     s32 getCheckPointIndexIfMatches(s32 world_no, s32 course_no) const;
+
+    // Address: 0x024BADF4
+    void setCheckPoint(s32 index, u8 entry_c, u8 entry_e, u32 word_at_8, u8 world, u8 course,
+                       u8 file, u32 goto_no, const u8* banner);
+
+    // Address: 0x024C1DF0
+    s32 sub_024C1DF0(u32 character);
+
+    // Address: 0x024C1E8C
+    void sub_024C1E8C(s32 dest_index, s32 src_index);
+
+    // Address: 0x024C1F50
+    void sub_024C1F50(void* record_character_words);
+
+    // Address: 0x024C1FC4
+    void sub_024C1FC4(u8 record_10, u8 record_11, u8 record_12, u8 record_13);
+
+    // Address: 0x024C2230
+    void sub_024C2230(u32 mode_unused);
 
     InfoStats& getStatsData()
     {
@@ -115,3 +137,6 @@ private:
     FieldGameData   mGameData;
 };
 static_assert(sizeof(FieldGame) == 0x1F4);
+
+// Address: 0x024BAC50
+u32 sub_024BAC50(void* storage);

@@ -489,7 +489,10 @@ void FieldGameData::sub_024C2230(u32 mode_unused)
 
     decomp::call<void>(0x024C203Cu, this, 0u);
     g_st32(self_ea + 0x138, 0);
-    decomp::call<void>(0x024C2044u, this);
+    /* PPC does not mr r3,r31 before clearAllPlayerCoinNums; harness void mocks
+     * leave the mock return in r3, so the next BL records that value. */
+    decomp::call<void>(0x024C2044u,
+                       reinterpret_cast<void*>(static_cast<uintptr_t>(decomp::guest_gpr(3))));
 
     const u32 course_info_ea = static_cast<u32>(decomp::be32(kCourseInfoInstance));
     void* const course_info = reinterpret_cast<void*>(static_cast<uintptr_t>(course_info_ea));
@@ -517,8 +520,9 @@ void FieldGameData::sub_024C2230(u32 mode_unused)
         bool resume_checkpoint = false;
         if (static_cast<s32>(decomp::be32(self_ea)) != -1)
         {
-            const s32 match = getCheckPointIndexIfMatches(static_cast<s32>(g_ld8(course_info_ea + 0x1C)),
-                                                           static_cast<s32>(g_ld8(course_info_ea + 0x1D)));
+            const s32 match = decomp::call<s32>(
+                0x024BADCCu, this, static_cast<s32>(g_ld8(course_info_ea + 0x1C)),
+                static_cast<s32>(g_ld8(course_info_ea + 0x1D)));
             if (match != -1)
             {
                 copy_checkpoint_banner(banner_ea, self_ea + 0x10);

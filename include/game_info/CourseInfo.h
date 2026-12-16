@@ -16,6 +16,9 @@ public:
     // Address: 0x024D281C
     CourseInfo();
 
+    // Address: 0x024D2904
+    void reset();
+
     u8 getWorldNo() const { return mCourseNow.world_no; }
     u8 getCourseNo() const { return mCourseNow.course_no; }
     u8 getFileNo() const { return mCourseNow.file_no; }
@@ -100,3 +103,12 @@ private:
     }   mCourseNext;
 };
 static_assert(sizeof(CourseInfo) == 0x24);
+
+// Address: 0x024D384C
+bool sub_024D384C(u32 course_no);
+// Address: 0x024D3890
+bool sub_024D3890(u32 course_no);
+// Address: 0x024D3918
+bool sub_024D3918(u32 course_no);
+// Address: 0x024D3930
+bool sub_024D3930(u32 course_no);
