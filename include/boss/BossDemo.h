@@ -19,6 +19,7 @@ public:
 protected:
     // Address: 0x0202E4DC
     Result create() override;
+    /// Always calls @c StateMethod::executeStateMethod on @c this+0x17B0; no early-out before dispatch.
     // Address: 0x0202E578
     bool execute() override;
     // Address: 0x0202E5A0
@@ -27,7 +28,7 @@ protected:
 public:
     // StateID_Ready            Address: 0x101F0AA0
     // initializeState_Ready    Address: 0x0202E6D4
-    // executeState_Ready       Address: 0x0202E754
+    // executeState_Ready       Address: 0x0202E754  (tail branch to tryStartBattleStDemoFromReady_ @ 0x0202E5B8)
     // finalizeState_Ready      Address: 0x0202F780
     DECLARE_STATE_VIRTUAL_ID_BASE(BossDemo, Ready)
     // StateID_BattleStDemo         Address: 0x101F0AC4
@@ -51,10 +52,8 @@ public:
     // Address: 0x0202F158
     virtual void stopBGM();
 
-    virtual bool checkBattleStDemo()
-    {
-        return false;
-    }
+    // vtbl +0x204; base returns true (Address: 0x0202F79C).
+    virtual bool checkBattleStDemo();
 
     virtual bool checkBattleEdDemo()
     {
@@ -66,9 +65,16 @@ public:
         return true;
     }
 
+    /// vtbl @c +0x20c; base returns null (Address: 0x0202F7A4).
     virtual Actor* bossSearch()
     {
         return nullptr;
+    }
+
+    /// vtbl @c +0x1f4; base returns false (Address: 0x0202F78C).
+    virtual bool checkPlayerCrossedDemoScrollLine_() const
+    {
+        return false;
     }
 
     virtual void initialize()
@@ -91,6 +97,9 @@ public:
     }
 
 protected:
+    // Address: 0x0202E5B8 — Ready gate chain (see @c BossDemo.cpp); also called from @c initializeState_Ready @ 0x0202E73C.
+    void tryStartBattleStDemoFromReady_();
+
     // Address: 0x0202ED24
     void setCourseOutFaderPos_() const;
 

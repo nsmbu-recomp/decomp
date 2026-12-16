@@ -143,7 +143,9 @@ public:
 
     PlayerBase* getCtrlPlayer(s32 player_no);
 
+    /// Updates @c mPlayerObject / @c mPlayerObject2 (@c +0x20 / @c +0x30) and @c PlayerPosTable::registerPlayer_ (Address: 0x02917FD8).
     void setPlayer(s32 player_no, PlayerObject* player_obj);
+    /// Clears the mirrored arrays and @c PlayerPosTable::unregisterPlayer_ (Address: 0x02918028).
     void resetPlayer(s32 player_no);
 
     bool isAcceptQuake(s32 player_no);

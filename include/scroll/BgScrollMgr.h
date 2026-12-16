@@ -186,7 +186,7 @@ private:
     void*               _c0;
     void*               mAutoScrollMgr;
     void*               mConfigMgr;
-    u32                 mScrollLimitInfo[0x2c / sizeof(u32)];
+    u32                 mScrollLimitInfo[0x2c / sizeof(u32)]; ///< @c +0xD0 is read as @c f32 by @c FinalKoopaDemo::initialize (finale walk-in line).
     ScrollEffectMgr     mScrollEffectMgr;
 };
 static_assert(sizeof(BgScrollMgr) == 0x14C);

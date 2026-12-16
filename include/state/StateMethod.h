@@ -49,6 +49,8 @@ inline void StateMethod::executeStateLocalMethod_()
 {
     initializeStateLocalMethod_();
 
+    // @ 0x029C4AC0–0x029C4ADC: if @c mState == nullptr, return without @c IState::execute
+    // (no @c executeState_Ready / @c tryStartBattleStDemoFromReady_ for that frame).
     if (mState != nullptr)
         mState->execute();
 }

@@ -42,6 +42,16 @@ public:
     }
 
 protected:
+    /// @c sizeof(ActorCollision) == 0x17A0. @c BossDemo / @c FinalKoopaDemo use the same layout.
+    /// @par @c mStateMgr (@c FStateMgr, starts @c actor+0x17A0)
+    /// - @c +0x17A0 @c mFactory (@c FStateFactory: vptr + embedded @c FState)
+    /// - @c +0x17A4 embedded @c FState::mObject ref
+    /// - @c +0x17A8 embedded @c FState::mStateID → active @c FStateVirtualID / @c StateID object
+    /// @par @c mStateMgr.mMethod (@c StateMethod @c actor+0x17B0 — retail @c BossDemo::execute passes @c this+0x17B0)
+    /// - @c +0x17B0 @c mFactory (stored pointer == @c actor+0x17A0; **not** a @c StateID)
+    /// - @c +0x17B4 @c mNewStateID (pending @c changeStateMethod target)
+    /// - @c +0x17B8 @c mState → @c IState* (embedded @c FState @c actor+0x17A4 when built)
+    /// - @c +0x17BC @c mOldStateID
     FStateMgr<ActorState>   mStateMgr;
   //u32                     _17c4[4 / sizeof(u32)]; // Alignment???
 };

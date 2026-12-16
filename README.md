@@ -21,8 +21,13 @@ Upstream remotes and the pull workflow are documented in the nsmbu-recomp `decom
   Its [ninTexUtils](https://github.com/aboood40091/ninTexUtils) tool is vendored at `tools/ninTexUtils`.
 * [G3d](https://github.com/nsmbu/G3d), [Lyt](https://github.com/nsmbu/Lyt), [Snd](https://github.com/nsmbu/Snd), [Sys](https://github.com/nsmbu/Sys), and [Eft](https://github.com/nsmbu/Eft) are the NintendoWare libraries used by the decomp build.
 
+Progress notes live in [CHANGELOG.md](CHANGELOG.md) under dated headings (`## YYYY-MM-DD`, newest first).
+Track each declared or decompiled piece there for human review.
+Leave local decomp edits uncommitted until someone asks to commit on **master**.
+Player-facing port notes stay in the parent repo's `CHANGELOG.md`.
+
 Clone or update this tree through the parent repo's `vendor/decomp` submodule (branch **master**).
-From the port root:
+From the port root, run:
 
 ```bash
 git submodule update --init vendor/decomp
