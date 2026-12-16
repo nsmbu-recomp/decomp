@@ -1,16 +1,10 @@
 #include <game/FieldPlayerData.h>
 
-#include <cstring>
-
 namespace {
 
 void zero_fukidashi_flag(void* ptr)
 {
-#if defined(NSMBU_DECOMP)
-    std::memset(ptr, 0, 8);
-#else
     decomp::call<void>(0xF0D46869u, ptr, reinterpret_cast<void*>(static_cast<uintptr_t>(0u)), 8u);
-#endif
 }
 
 }  // namespace

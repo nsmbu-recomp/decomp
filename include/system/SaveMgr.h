@@ -6,8 +6,8 @@
 #include <math/seadVector.h>
 
 /* FFL only forward-declares FFLStoreData; SaveData embeds one (0x60 bytes). */
-#ifndef NSMBU_FFLSTOREDATA_DEFINED
-#define NSMBU_FFLSTOREDATA_DEFINED
+#ifndef FFLSTOREDATA_BODY_DEFINED
+#define FFLSTOREDATA_BODY_DEFINED
 struct FFLStoreData
 {
     u8 data[0x60];

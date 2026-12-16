@@ -1,4 +1,3 @@
-#define NSMBU_COURSETASK_BODY 1
 #include <game/CourseTask.h>
 #include <game_info/CourseInfo.h>
 

@@ -1,22 +1,13 @@
 #include <game_info/CourseInfo.h>
 #include <game_info/CourseInfo_guest_mem.h>
 
-#if __has_include("decomp_guest.h")
-#include "decomp_guest.h"
-#endif
-
 namespace {
 
 u32 course_info_call_get_file(u32 self_ea, u32 course_data_ea, u32 file_index)
 {
     (void)self_ea;
-#if defined(NSMBU_DECOMP) && NSMBU_DECOMP
     return static_cast<u32>(reinterpret_cast<uintptr_t>(decomp::call<void*>(
         0x0269A2DCu, reinterpret_cast<void*>(static_cast<uintptr_t>(course_data_ea)), file_index)));
-#else
-    return static_cast<u32>(reinterpret_cast<uintptr_t>(decomp::call<void*>(
-        0x0269A2DCu, reinterpret_cast<void*>(static_cast<uintptr_t>(course_data_ea)), file_index)));
-#endif
 }
 
 } // namespace

@@ -1,4 +1,3 @@
-#define NSMBU_DECOMP_GUEST_CTORS 1
 #include <game/FieldGame.h>
 
 // Address: 0x024BAC50
