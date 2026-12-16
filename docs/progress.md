@@ -19,17 +19,17 @@ Recount from [port-added-functions.md](port-added-functions.md) when that list c
 | FieldGame / FieldPlayerData / InfoStats | 14 | 0 |
 | CourseTask | 1 | 0 |
 | Scene / MainGame / SaveMgr / ResMgr | 13 | 0 |
-| Boss demo (FinalKoopa path) | 5 | 19 |
+| Boss demo (FinalKoopa path) | 5 | 13 |
 | PlayerPosTable / PlayerMgr helpers | 0 | 9 |
 | State dispatch (layout notes) | 0 | 3 (documented) |
-| **Total (excl. state notes)** | **50** | **28** |
+| **Total (excl. state notes)** | **50** | **22** |
 
 ## Focus
 
 Current port work centers on the finale Bowser demo path.
 
 - Ready / execute stubs exist for `BossDemo` and `FinalKoopaDemo`.
-- Scroll-gate helpers (`PlayerPosTable`, `Prof_24A`, story gate) are declared only.
+- Scroll-gate helpers (`PlayerPosTable`, `Prof_24A`) are declared only; `checkFinalKoopaDemoStoryGate_` is sketched.
 - BattleStDemo / BattleEdDemo bodies for `FinalKoopaDemo` are still declared only.
 
 Course load is already decompiled.
@@ -38,6 +38,12 @@ FieldGame checkpoint and coin helpers are already decompiled.
 
 ## Recently landed
 
+- `recomputeCrcTrailer` (`0x029E2994`) sketched: CRC32 of `block[0 .. size-4)` via `0x029F19C4`, big-endian u32 trailer stored at `block + size - 4`; `writePersonalSavedata` and full save writes.
+- `verifyCrcTrailer` (`0x029E2924`) sketched: CRC32 of `block[0 .. size-4)` vs big-endian trailer at `block + size - 4` (`0x029F19C4`); personal save and `SaveData` block loads.
+- `checkFinalKoopaDemoStoryGate_` (`0x0290FFA8`) sketched: phase dispatch `0`–`4`; phase `1` BattleStDemo applies `0x1023A8EC` sub-index `0` via `sub_0290C688` with no extra gates; phases `3`/`4` require player land + state predicate and advance `demo+0x34`.
+- `Prof_24A::getCourseProgressGate_` (`0x029DCF3C`) sketched: MainGame `+0x21DFA` save marker — `1` if unset, `2` if already visited (finale map-event progress gate).
+- `FinalKoopaDemo::checkAllPlayersAtDemoWalkTargets_` (`0x020920A8`) sketched: four `PlayerMgr` actor slots; `mPos.x` vs per-slot `+0x181c` walk targets and `0x10016A6C` epsilon; demo-type gate @ `0x0291892C`; not the Ready scroll-line `PlayerPosTable` helper.
+- `FinalKoopaDemo::findFinalKoopaBossForDemo_` (`0x02092FA0`) sketched: `ActorMgr::find` profile 374; lazy find cookie @ `0x101FA058`/`0x101FA078`; vtbl `+0xC` alive gate; not used on Ready → BattleStDemo (`bossSearch` / 725).
 - `FinalKoopaDemo::checkBattleStDemo` (`0x020944B4`) sketched: unconditional true so Ready always passes the BattleStDemo vtbl gate for finale demo.
 - `FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_` (`0x02093EBC`) sketched: four-slot `PlayerPosTable::mPosPtr` walk; true when any slot X ≥ `mDemoScrollX - 48` (position pointers, no null check).
 - `FinalKoopaDemo::initialize` (`0x02093FB8`) sketched: `mDemoScrollX = BgScrollMgr scroll limit @ +0xD0 + 176` for finale walk-in / Ready scroll gate.

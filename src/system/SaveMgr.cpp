@@ -510,3 +510,24 @@ void SaveMgr::normalizePersonalSavedataVersion()
         version = 2;
     personal->version = version;
 }
+
+// Address: 0x029E2924
+bool verifyCrcTrailer(const void* block, u32 size)
+{
+    /* Sketch:
+     * computed = crc32OverBytes(block, size - 4)   // 0x029F19C4, IEEE poly 0xEDB88320
+     * trailer_ptr = (const u8*)block + size - 4
+     * stored = bigEndianU32FromBytes(trailer_ptr)  // sead endian helper vtable @ 0x101929B8
+     * return computed == stored
+     */
+}
+
+// Address: 0x029E2994
+void recomputeCrcTrailer(void* block, u32 size)
+{
+    /* Sketch:
+     * computed = crc32OverBytes(block, size - 4)   // 0x029F19C4, IEEE poly 0xEDB88320
+     * trailer_ptr = (u8*)block + size - 4
+     * storeBigEndianU32(trailer_ptr, computed)     // sead endian helper vtable @ 0x101929B8
+     */
+}

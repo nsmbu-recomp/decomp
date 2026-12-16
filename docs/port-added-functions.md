@@ -86,6 +86,8 @@ Source: `src/game/CourseTask.cpp` (handwritten structured body).
 | `SaveMgr::startWritePersonalSavedata` | `0x029D8394` | Sketched |
 | `SaveMgr::writePersonalSavedata` | `0x029D9CBC` | Sketched |
 | `SaveMgr::normalizePersonalSavedataVersion` | `0x029D9ABC` | Decompiled |
+| `verifyCrcTrailer` | `0x029E2924` | Sketched |
+| `recomputeCrcTrailer` | `0x029E2994` | Sketched |
 
 Sources: `src/scene/Scene.cpp`, `Scene_sub_02029B9C.cpp`, `src/system/MainGame.cpp`, `SaveMgr.cpp`, `ResMgr.cpp`.
 
@@ -108,21 +110,21 @@ Sources: `src/scene/Scene.cpp`, `Scene_sub_02029B9C.cpp`, `src/system/MainGame.c
 | `FinalKoopaDemo::executeState_Ready` | `0x02091CE4` | Decompiled |
 | `FinalKoopaDemo::finalizeState_Ready` | `0x02091CE8` | Declared |
 | `FinalKoopaDemo::initializeState_BattleStDemo` | `0x02091D60` | Declared |
-| `FinalKoopaDemo::checkAllPlayersAtDemoWalkTargets_` | `0x020920A8` | Declared |
+| `FinalKoopaDemo::checkAllPlayersAtDemoWalkTargets_` | `0x020920A8` | Sketched |
 | `FinalKoopaDemo::executeState_BattleStDemo` | `0x020924D8` | Declared |
 | `FinalKoopaDemo::finalizeState_BattleStDemo` | `0x02092EDC` | Declared |
-| `FinalKoopaDemo::findFinalKoopaBossForDemo_` | `0x02092FA0` | Declared |
+| `FinalKoopaDemo::findFinalKoopaBossForDemo_` | `0x02092FA0` | Sketched |
 | `FinalKoopaDemo::executeState_BattleEdDemo` | `0x020933A0` | Declared |
 | `FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_` | `0x02093EBC` | Sketched |
 | `FinalKoopaDemo::bossSearch` / `FinalKoopaJr::findForDemo_` | `0x02093F20` | Sketched |
 | `FinalKoopaDemo::initialize` | `0x02093FB8` | Sketched |
 | `FinalKoopaDemo::checkBattleStDemo` | `0x020944B4` | Sketched |
-| `checkFinalKoopaDemoStoryGate_` | `0x0290FFA8` | Declared |
+| `checkFinalKoopaDemoStoryGate_` | `0x0290FFA8` | Sketched |
 | `Prof_24A::Prof_24A` | `0x029DC604` | Declared |
 | `Prof_24A::create` | `0x029DC7E4` | Declared |
-| `Prof_24A::getCourseProgressGate_` | `0x029DCF3C` | Declared |
+| `Prof_24A::getCourseProgressGate_` | `0x029DCF3C` | Sketched |
 
-Sources: `include/boss/*`, `include/actor/Prof_24A.h`, `src/boss/BossDemo.cpp`, `FinalKoopaDemo.cpp`.
+Sources: `include/boss/*`, `include/actor/Prof_24A.h`, `src/actor/Prof_24A.cpp`, `src/boss/BossDemo.cpp`, `FinalKoopaDemo.cpp`, `FinalKoopaStoryGate.cpp`.
 
 ## PlayerPosTable / PlayerMgr (finale scroll helpers)
 

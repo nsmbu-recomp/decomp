@@ -27,6 +27,18 @@ Also refresh [docs/progress.md](docs/progress.md) on the same change.
 
 ### Sketched
 
+- **recomputeCrcTrailer** (`0x029E2994`). Companion to `verifyCrcTrailer`: CRC32 of the first `size - 4` bytes via `0x029F19C4`, written as a big-endian u32 trailer at `block + size - 4`; used by `writePersonalSavedata` and full save writes.
+
+- **verifyCrcTrailer** (`0x029E2924`). `SaveData`-style block check: CRC32 of the first `size - 4` bytes via `0x029F19C4`, compared to the big-endian u32 trailer at `block + size - 4`; used by `readPersonalSavedata` and full save loads.
+
+- **checkFinalKoopaDemoStoryGate_** (`0x0290FFA8`). Phases `0`–`2`: `sub_0290C688` story-state apply (`0x1023A8CC` vs `0x1023A8EC`, sub-index `0`/`1`) then true; phase `1` is the BattleStDemo battle-start path (apply only). Phase `3`: all active players `isBossDemoLand`, `sub_0290CBAC` state predicate, `demo+0x34` must be `3` → `4`. Phase `4`: predicate only, `+0x34` `5` → `6`. Else false.
+
+- **Prof_24A::getCourseProgressGate_** (`0x029DCF3C`). Reads MainGame save byte @ `+0x21DFA`; returns `1` when zero (first visit), else `2`.
+
+- **FinalKoopaDemo::checkAllPlayersAtDemoWalkTargets_** (`0x020920A8`). Four `PlayerMgr::mPlayerObject` slots (null / inactive skip via `0x0291892C`); refreshes `setControlDemoWalk` toward `this+0x181c` targets; true when every gated player has `mPos.x` within `0x10016A6C` of target and low bit set at `player+0x1acc` (contrast scroll-line `PlayerPosTable` test @ `0x02093EBC`).
+
+- **FinalKoopaDemo::findFinalKoopaBossForDemo_** (`0x02092FA0`). `ActorMgr::find` profile 374 (`cProfileID_FinalKoopa`); lazy `ActorFindFunc` init @ `0x101FA058`/`0x101FA078` → `0x100069B0`; same `Actor` vtbl `+0xC` alive gate as `bossSearch` — not on the Ready → BattleStDemo vtable path (that uses Jr 725).
+
 - **FinalKoopaDemo::checkBattleStDemo** (`0x020944B4`). Vtbl `+0x204`: always returns true; no base `BossDemo` battle-start predicate on the finale demo path.
 
 - **FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_** (`0x02093EBC`). Ready gate: compares each of four `PlayerPosTable::mPosPtr` slot X values against `mDemoScrollX - 48`; returns true on first slot with X ≥ threshold; no null skip on pointers.

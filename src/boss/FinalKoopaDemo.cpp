@@ -18,6 +18,56 @@ bool FinalKoopaDemo::execute()
     return BossDemo::execute();
 }
 
+// Address: 0x020920A8
+bool FinalKoopaDemo::checkAllPlayersAtDemoWalkTargets_() const
+{
+    /* Sketch:
+     * walkSpeed = *(f32*)0x10016A64;
+     * posEpsilon = *(f32*)0x10016A6C;
+     * targets = (const f32*)((const u8*)this + 0x181c);  // four per-player demo walk-in X (slot 0..3)
+     * mgr = PlayerMgr::instance();  // 0x101E6994
+     * allAtTargets = true;
+     * for (player_no = 0; player_no < 4; ++player_no) {
+     *   playerObj = mgr->mPlayerObject[player_no];  // mgr+0x20
+     *   if (playerObj == nullptr)
+     *     continue;
+     *   if (!isActiveFinalDemoWalkPlayer_(mgr, player_no))  // PlayerMgr @ 0x0291892C: active, demo ctrl, cDemoType_3, !cDemoType_5
+     *     continue;
+     *   targetX = targets[player_no];
+     *   playerObj->setControlDemoWalk(targetX, walkSpeed);  // 0x02900924
+     *   playerX = playerObj->mPos.x;  // actor+0x6c
+     *   if (sead::Mathf::abs(playerX - targetX) > posEpsilon) {
+     *     allAtTargets = false;
+     *     continue;
+     *   }
+     *   if ((*(u32*)((u8*)playerObj + 0x1acc) & 1) == 0) {
+     *     allAtTargets = false;
+     *     continue;
+     *   }
+     *   playerObj->setControlDemoDir(cDirType_Right);  // arg 0 @ 0x029007C8
+     * }
+     * return allAtTargets;
+     * Contrast checkPlayerCrossedDemoScrollLine_: PlayerPosTable mPosPtr, any-slot ≥ scroll threshold;
+     *   this gate uses live PlayerMgr actors, null skip, and per-slot rodata targets on the demo object.
+     */
+}
+
+// Address: 0x02092FA0
+Actor* FinalKoopaDemo::findFinalKoopaBossForDemo_()
+{
+    /* Sketch:
+     * Same lazy ActorFindFunc pattern as bossSearch @ 0x02093F20, different profile and cookie.
+     * One-time init: guard @ 0x101FA058 / storage @ 0x101FA078 → finder @ 0x100069B0
+     *   (contrast Jr path guard 0x101F9CBC / 0x101F9CC0 → 0x10006938).
+     * actor = ActorMgr::instance()->find(cProfileID_FinalKoopa / 374, cache iterator at ActorMgr+0x6A24)
+     *          via ActorMgr::find @ 0x02009B6C.
+     * if actor != null and actor vtbl+0xC returns false:
+     *   actor = null  // reject inactive / not-ready FinalKoopa
+     * return actor
+     * Member helper only; Ready → BattleStDemo uses bossSearch (725), not this vtable hook.
+     */
+}
+
 // Address: 0x02093EBC
 bool FinalKoopaDemo::checkPlayerCrossedDemoScrollLine_() const
 {
