@@ -21,8 +21,12 @@ Upstream remotes and the pull workflow are documented in the nsmbu-recomp `decom
   Its [ninTexUtils](https://github.com/aboood40091/ninTexUtils) tool is vendored at `tools/ninTexUtils`.
 * [G3d](https://github.com/nsmbu/G3d), [Lyt](https://github.com/nsmbu/Lyt), [Snd](https://github.com/nsmbu/Snd), [Sys](https://github.com/nsmbu/Sys), and [Eft](https://github.com/nsmbu/Eft) are the NintendoWare libraries used by the decomp build.
 
+Agent rules for this tree are in [AGENTS.md](AGENTS.md).
 Progress notes live in [CHANGELOG.md](CHANGELOG.md) under dated headings (`## YYYY-MM-DD`, newest first).
 Track each declared or decompiled piece there for human review.
+Update [docs/progress.md](docs/progress.md) on the same change.
+Port-only symbols are listed in [docs/port-added-functions.md](docs/port-added-functions.md).
+That list excludes aboood40091 and nsmbu org syncs.
 Leave local decomp edits uncommitted until someone asks to commit on **master**.
 Player-facing port notes stay in the parent repo's `CHANGELOG.md`.
 
