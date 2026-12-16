@@ -11,14 +11,18 @@ Put verify and decomp-build glue under the parent repo's `tools/verify/` and `to
 Leave this tree uncommitted for human review.
 Commit inside this submodule only when the user asks.
 
-## Track every declare and decompile
+## Track every sketch, declare, and decompile
 
-When you declare or decompile a function in this tree, update both files before you finish:
+When you sketch, declare, or decompile a function in this tree, update both files before you finish:
 
 1. [CHANGELOG.md](CHANGELOG.md): one bullet under today's `## YYYY-MM-DD` (newest first).
-   Use `### Declared` or `### Decompiled`.
+   Use `### Sketched` for a pseudocode stub, `### Declared` for a declaration-only change, or `### Decompiled` when a verified body landed.
    Name the symbol and the address when useful.
 2. [docs/progress.md](docs/progress.md): refresh counts, focus, and the recently-landed line so they match the tree.
+
+A **sketch** is a declaration plus a body that is only a `/* Sketch: ... */` pseudocode comment.
+It is not verified.
+A later decompile replaces that comment with real C++.
 
 For port-added symbols (not from aboood40091 or an nsmbu org sync), also update [docs/port-added-functions.md](docs/port-added-functions.md).
 

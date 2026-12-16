@@ -415,3 +415,46 @@ void SaveMgr::applySaveFile(u8 file)
 
     store_play_seconds(game_data, record);
 }
+
+// Address: 0x029D6F54
+void SaveMgr::clearPersonalSavedata()
+{
+    PersonalSavedata* const personal = reinterpret_cast<PersonalSavedata*>(static_cast<uintptr_t>(
+        decomp::be32(reinterpret_cast<uintptr_t>(this) + 0x28u)));
+    decomp::call<void>(0xF0D46869u, personal, reinterpret_cast<void*>(static_cast<uintptr_t>(0u)), 8u);
+}
+
+// Address: 0x029D8264
+void SaveMgr::setPersonalSavedataVersion(u8 version)
+{
+    PersonalSavedata* const personal = reinterpret_cast<PersonalSavedata*>(static_cast<uintptr_t>(
+        decomp::be32(reinterpret_cast<uintptr_t>(this) + 0x28u)));
+    personal->version = version;
+}
+
+// Address: 0x029D82D4
+void SaveMgr::startReadPersonalSavedata()
+{
+    const uintptr_t self = reinterpret_cast<uintptr_t>(this);
+    if (decomp::be32(self + 0x14u) != static_cast<u32>(cStatus_Ready))
+        return;
+
+    decomp::be32(self + 0x14u) = static_cast<u32>(cStatus_Reading);
+
+    const uintptr_t thread = static_cast<uintptr_t>(decomp::be32(self + 0x10u));
+    const uintptr_t vtable = static_cast<uintptr_t>(decomp::be32(thread + 0x0Cu));
+    const u32         entry  = decomp::be32(vtable + 0x1Cu);
+    decomp::call<void>(entry, reinterpret_cast<void*>(thread), static_cast<u32>(5),
+                       static_cast<u32>(sead::MessageQueue::cNoBlock));
+}
+
+// Address: 0x029D9ABC
+void SaveMgr::normalizePersonalSavedataVersion()
+{
+    PersonalSavedata* const personal = reinterpret_cast<PersonalSavedata*>(static_cast<uintptr_t>(
+        decomp::be32(reinterpret_cast<uintptr_t>(this) + 0x28u)));
+    u8 version = personal->version;
+    if (version > 2)
+        version = 2;
+    personal->version = version;
+}

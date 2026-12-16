@@ -79,6 +79,10 @@ Source: `src/game/CourseTask.cpp` (handwritten structured body).
 | `SaveMgr::writeDefaultPlayerCharacterTables` | `0x029D7200` | Decompiled |
 | `SaveMgr::sanitizeRecord` | `0x029D727C` | Decompiled |
 | `SaveMgr::applySaveFile` | `0x029D7648` | Decompiled |
+| `SaveMgr::clearPersonalSavedata` | `0x029D6F54` | Decompiled |
+| `SaveMgr::setPersonalSavedataVersion` | `0x029D8264` | Decompiled |
+| `SaveMgr::startReadPersonalSavedata` | `0x029D82D4` | Decompiled |
+| `SaveMgr::normalizePersonalSavedataVersion` | `0x029D9ABC` | Decompiled |
 
 Sources: `src/scene/Scene.cpp`, `Scene_sub_02029B9C.cpp`, `src/system/MainGame.cpp`, `SaveMgr.cpp`, `ResMgr.cpp`.
 

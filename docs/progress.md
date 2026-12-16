@@ -18,11 +18,11 @@ Recount from [port-added-functions.md](port-added-functions.md) when that list c
 | CourseInfo | 17 | 0 |
 | FieldGame / FieldPlayerData / InfoStats | 14 | 0 |
 | CourseTask | 1 | 0 |
-| Scene / MainGame / SaveMgr / ResMgr | 9 | 0 |
+| Scene / MainGame / SaveMgr / ResMgr | 13 | 0 |
 | Boss demo (FinalKoopa path) | 5 | 20 |
 | PlayerPosTable / PlayerMgr helpers | 0 | 9 |
 | State dispatch (layout notes) | 0 | 3 (documented) |
-| **Total (excl. state notes)** | **46** | **29** |
+| **Total (excl. state notes)** | **50** | **29** |
 
 ## Focus
 
@@ -38,8 +38,10 @@ FieldGame checkpoint and coin helpers are already decompiled.
 
 ## Recently landed
 
-See [CHANGELOG.md](../CHANGELOG.md) under `## 2026-12-16` for the latest declare and layout notes.
-Move a short line here when today's work closes a focus item above.
+- `SaveMgr::startReadPersonalSavedata` kicks delegate-thread state `5` for `save_act://rp_personal_savedata.dat`.
+- `SaveMgr::clearPersonalSavedata` zeros the personal-save buffer via `OSBlockSet`.
+- `SaveMgr::normalizePersonalSavedataVersion` clamps loaded personal-save version to `2`.
+- `SaveMgr::setPersonalSavedataVersion` decompiled with `PersonalSavedata` (8-byte version + CRC layout).
 
 ## Historical note
 

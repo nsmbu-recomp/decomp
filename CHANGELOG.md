@@ -10,13 +10,23 @@ Agent rules are in [AGENTS.md](AGENTS.md).
 
 Headings are dates only (`## YYYY-MM-DD`), newest first.
 There are no version numbers.
-Track **each** declared or decompiled piece as its own bullet under today's date.
-Use `### Declared` for a declaration-only change and `### Decompiled` when a body landed.
+Track **each** sketched, declared, or decompiled piece as its own bullet under today's date.
+Use `### Sketched` for a pseudocode stub, `### Declared` for a declaration-only change, and `### Decompiled` when a verified body landed.
 Name the symbol, and the address when useful.
 When today's heading is missing, add it at the top.
 Also refresh [docs/progress.md](docs/progress.md) on the same change.
 
 ## 2026-12-16
+
+### Decompiled
+
+- **SaveMgr::startReadPersonalSavedata** (`0x029D82D4`). When idle, sets reading status and posts delegate-thread message `5` to load personal save data.
+
+- **SaveMgr::clearPersonalSavedata** (`0x029D6F54`). Zeros the 8-byte `mPersonalSavedata` buffer through `OSBlockSet`.
+
+- **SaveMgr::normalizePersonalSavedataVersion** (`0x029D9ABC`). Clamps the personal-save version byte to at most `2` after a successful load.
+
+- **SaveMgr::setPersonalSavedataVersion** (`0x029D8264`). Stores the personal-save version byte in `mPersonalSavedata`; adds the 8-byte `PersonalSavedata` layout beside `SaveData`.
 
 ### Declared
 

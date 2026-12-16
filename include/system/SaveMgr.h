@@ -14,6 +14,14 @@ struct FFLStoreData
 };
 #endif
 
+struct PersonalSavedata
+{
+    u8 version;
+    u8 pad[3];
+    u32 crc32;
+};
+static_assert(sizeof(PersonalSavedata) == 8, "PersonalSavedata size mismatch");
+
 struct SaveData
 {
     struct Header
@@ -438,6 +446,18 @@ public:
     // Address: 0x029D7648
     void applySaveFile(u8 file);
 
+    // Address: 0x029D6F54
+    void clearPersonalSavedata();
+
+    // Address: 0x029D8264
+    void setPersonalSavedataVersion(u8 version);
+
+    // Address: 0x029D82D4
+    void startReadPersonalSavedata();
+
+    // Address: 0x029D9ABC
+    void normalizePersonalSavedataVersion();
+
     void startSaveGame(u8 file);
     void startQuickSaveGame(u8 file);
 
@@ -463,7 +483,7 @@ protected:
     WriteError              mWriteError;
     s32                     _20;                    // enum ?
     const SaveData*         mSavedata;              // rp_savedata
-    void*                   mPersonalSavedata;      // rp_personal_savedata
+    PersonalSavedata*       mPersonalSavedata;      // rp_personal_savedata
     bool                    mButtonLayoutChanged;
     u8                      _2d;
     u8                      _2e;
