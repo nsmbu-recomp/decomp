@@ -1,4 +1,4 @@
-# vendor/decomp
+# decomp
 
 Rules for agents that edit this submodule.
 

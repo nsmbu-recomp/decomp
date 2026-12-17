@@ -30,11 +30,11 @@ That list excludes aboood40091 and nsmbu org syncs.
 Leave local decomp edits uncommitted until someone asks to commit on **master**.
 Player-facing port notes stay in the parent repo's `CHANGELOG.md`.
 
-Clone or update this tree through the parent repo's `vendor/decomp` submodule (branch **master**).
+Clone or update this tree through the parent repo's `decomp` submodule (branch **master**).
 From the port root, run:
 
 ```bash
-git submodule update --init vendor/decomp
-git -C vendor/decomp checkout master
-git -C vendor/decomp pull --ff-only
+git submodule update --init decomp
+git -C decomp checkout master
+git -C decomp pull --ff-only
 ```

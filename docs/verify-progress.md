@@ -10,7 +10,7 @@ A written body is **harness-ok** when this command ends in `ok`:
 
 ```bash
 flock /tmp/nsmbu-verify.lock python3 tools/verify/verify.py \
-  --src vendor/decomp/src/FILE.cpp -only ADDR -n 100 -seed 1
+  --src decomp/src/FILE.cpp -only ADDR -n 100 -seed 1
 ```
 
 When the source is **not** in `tools/decomp_build/drop.txt`, also compare normal and decomp boots with `NSMBU_DECOMP_FUNCS=ADDR`.
@@ -103,7 +103,7 @@ Boot column still unchecked for non-drop sources.
 ## Unblock work done this pass
 
 Vendored headers drifted from bodies after the include tree was inlined.
-Verify could not compile several units until these landed in `vendor/decomp`:
+Verify could not compile several units until these landed in `decomp`:
 
 - Added `include/game_info/CourseInfo_guest_mem.h` (cpp already present).
 - Restored missing `FieldGameData` / free-function declarations in `FieldGame.h`.
@@ -112,7 +112,7 @@ Verify could not compile several units until these landed in `vendor/decomp`:
 - Stubbed `OSBlockSet` / `OSBlockMove` in `tools/verify/src/harness.cpp` so FieldGame links (sead `MemUtil` via `Bitfield`).
 - Matched `Scene::setNextScene` header to the pointer parameter in the cpp body.
 - Added FFL and vendored sead include paths in `tools/verify/verify.py`.
-- Guest no-op `Bitfield` / `Mii::SlotID` ctors via `tools/verify/include` and `tools/decomp_build/include` header overrides (not `#if` in `vendor/decomp`).
+- Guest no-op `Bitfield` / `Mii::SlotID` ctors via `tools/verify/include` and `tools/decomp_build/include` header overrides (not `#if` in `decomp`).
 - Defined `FFLStoreData` (0x60) and restored `SaveMgr` method decls.
 - Harness pins a CourseInfo object at `0x101D18EC` for `sub_024C2230`.
 - `sub_024C2230` matches PPC r3 fallthrough into `clearAllPlayerCoinNums` after the void `setCoinNum` mock.
