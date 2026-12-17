@@ -42,6 +42,7 @@ Sources: `include/game_info/CourseInfo.h`, `src/game_info/CourseInfo.cpp`.
 | Symbol | Address | Status |
 | --- | --- | --- |
 | `CourseData::loadRecordCourseFiles` | `0x0269A244` | Decompiled |
+| `formatCoursePackName` | `0x0269A2B4` | Sketched |
 | `CourseDataFile::loadCourseBin` | `0x02699AD4` | Decompiled |
 | `CourseDataFile::parse` | `0x0269972C` | Decompiled |
 | `CourseDataFile::getAreaData` | `0x02699D00` | Decompiled (verify deferred) |

@@ -339,3 +339,17 @@ private:
     sead::SafeArray<CourseDataFile, 4> mFile;
 };
 static_assert(sizeof(CourseData) == 0xEF0, "CourseData size mismatch");
+
+/// Guest FixedSafeString-like query for the pack-name formatter: buffer EA at +0,
+/// format object EA at +4, capacity word at +8. Writes `"%d-%d"` with (world+1, course+1).
+struct GuestCoursePathQuery {
+    u32 buffer_ea;
+    u32 format_ea;
+    u32 capacity;
+};
+
+/// Formats `world-course` pack name (e.g. `1-1`) into @p query when world < 50.
+/// Soft-reload / `loadCourseResPack` then wraps `query.buffer_ea` as a Cafe SafeString
+/// (`cstr` at +0, vtable `0x100B703C` at +4). Prepare uses an 8-byte stack buffer only.
+// Address: 0x0269A2B4
+void formatCoursePackName(u32 world, u32 course, GuestCoursePathQuery* query);

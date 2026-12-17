@@ -20,6 +20,15 @@ Also refresh [docs/progress.md](docs/progress.md) on the same change.
 
 ### Sketched
 
+- **formatCoursePackName** (`0x0269A2B4`).
+  Pack-name sprintf helper used by `CourseTask::prepare` before `loadCourseResPack`.
+  Formats `"%d-%d"` (`0x100E6040`) as `(world+1)-(course+1)` into a guest query (buffer +0, format object +4, capacity +8; prepare uses 8-byte stack scratch).
+  Documents Cafe SafeString for `loadCourseResPack` arg1: cstr at +0, vtable `0x100B703C` at +4 (assureTermination nop at vtable +0x14 = `0x024C1018`).
+  Host soft_reload must not use Itanium vtable-first layout.
+  For `courseN.bin` refresh, null ResMgr `+0x10` then reload with an explicit heap; unload tree keys only for Pa*/actor edits.
+  No reusable CourseTask pack-name buffer (prepare stack only; `+0x450` is unrelated).
+  Files: `include/map/CourseData.h`, `src/map/CourseData.cpp`; Address note on `ResMgr::loadCourseResPack`.
+
 - **ActorMgr::destroy** (`0x020098A8`).
   Soft-reload notes on the existing upstream body: player/Yoshi/item-preserving delete-all via `RequestDeleteNotPlayerYoshiItem`, create-list drain, then `doDeleteActors_(true)`.
   Singleton and unit heaps stay, so do not re-run `initialize`.

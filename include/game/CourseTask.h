@@ -28,7 +28,8 @@ class SpeedUp;
 class CoinEditTutorial;
 class AttentionScreen;
 
-/// Guest SafeString passed to course file registration: cstr at +0, vtable at +4.
+/// Cafe sead::SafeString (GHS): cstr EA at +0, vtable EA at +4 (not Itanium).
+/// Same 8-byte layout for ResMgr::loadCourseResPack arg1; retail vtable 0x100B703C.
 struct GuestArchiveName {
     u32 text_ea;
     u32 vtable_ea;

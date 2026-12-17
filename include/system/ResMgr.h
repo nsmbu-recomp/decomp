@@ -63,6 +63,11 @@ public:
     ResMgr();
 
 public:
+    // Address: 0x029D3150
+    // Cafe SafeString arg layout (GHS): +0 = mStringTop (cstr EA), +4 = vtable EA
+    // (retail uses 0x100B703C; slot +0x14 is assureTermination nop 0x024C1018).
+    // Not Itanium (vtable-first). Mid-session reload: null instance+0x10 first;
+    // pass a real heap (heap=0 often null on scripting guest_call).
     bool loadCourseResPack(const sead::SafeString& level_name, sead::Heap* heap);
 
     bool isCourseArchiveResLoaded() const

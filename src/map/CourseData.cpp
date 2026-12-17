@@ -108,6 +108,27 @@ void CourseData::loadRecordCourseFiles()
     }
 }
 
+#if 0 // not a decomp slot until verified
+// Address: 0x0269A2B4
+void formatCoursePackName(u32 world, u32 course, GuestCoursePathQuery* query)
+{
+    /* Sketch:
+     * if (world >= 50)
+     *     return;
+     * // query is FixedSafeString-like, already set up by the caller:
+     * //   +0 buffer_ea (8-byte scratch for "WW-CC"), +4 format object EA
+     * //   (prepare uses 0x100B7104), +8 capacity (prepare uses 8).
+     * // Tail-call FixedSafeString format helper 0x02A0F1E4:
+     * //   this = query, fmt = 0x100E6040 ("%d-%d"), a = world+1, b = course+1.
+     * // Buffer then holds the pack name (e.g. "1-1").
+     * // Caller builds Cafe SafeString { cstr = buffer_ea, vtable = 0x100B703C }
+     * // and guest_calls ResMgr::loadCourseResPack(res_mgr, &name, heap).
+     * // Cafe SafeString is not Itanium: cstr at +0, vtable at +4
+     * // (vtable +0x14 = assureTermination nop 0x024C1018).
+     */
+}
+#endif
+
 // Address: 0x0269972C
 void CourseDataFile::parse(const void* image)
 {

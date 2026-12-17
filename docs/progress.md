@@ -16,7 +16,7 @@ Recount from [port-added-functions.md](port-added-functions.md) when that list c
 | Area | Decompiled | Declared only |
 | --- | ---: | ---: |
 | CourseInfo | 17 | 0 |
-| CourseData / CourseDataFile | 9 | 0 |
+| CourseData / CourseDataFile | 9 | 0 (+1 sketched) |
 | FieldGame / FieldPlayerData / InfoStats | 14 | 0 |
 | CourseTask | 4 | 0 |
 | AreaTask | 7 | 0 |
@@ -44,6 +44,10 @@ FieldGame checkpoint and coin helpers are already decompiled.
 
 ## Recently landed
 
+- `formatCoursePackName` (`0x0269A2B4`) sketched.
+  Cafe SafeString for `loadCourseResPack`: cstr@+0 / vtable `0x100B703C`@+4.
+  Mid-session pack reload: null ResMgr+0x10, pass explicit heap; tree unload only if Pa*/actor keys must refresh.
+  No CourseTask-owned pack-name buffer to reuse.
 - `ActorMgr::destroy` (`0x020098A8`) sketched (upstream body kept).
   Soft-reload teardown keeps players/mounted Yoshi.
   Sole retail caller is `AreaTask` exit `0x024B7F14`.
