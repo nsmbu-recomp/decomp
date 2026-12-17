@@ -1,6 +1,7 @@
 #include <player/PlayerPosTable.h>
 #include <player/PlayerObject.h>
 
+#if 0 // not a decomp slot until verified (gen.py skips #if 0)
 // Address: 0x028F2188
 void PlayerPosTable::registerPlayer_(s32 player_no, PlayerObject* player_obj)
 {
@@ -24,3 +25,4 @@ void PlayerPosTable::registerPlayer_(s32 player_no, PlayerObject* player_obj)
      * (mActiveMask bit for player_no is set in PlayerMgr::setPlayer before tail-calling here.)
      */
 }
+#endif

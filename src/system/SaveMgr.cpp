@@ -448,6 +448,18 @@ void SaveMgr::startReadPersonalSavedata()
                        static_cast<u32>(sead::MessageQueue::cNoBlock));
 }
 
+// Address: 0x029D9ABC
+void SaveMgr::normalizePersonalSavedataVersion()
+{
+    PersonalSavedata* const personal = reinterpret_cast<PersonalSavedata*>(static_cast<uintptr_t>(
+        decomp::be32(reinterpret_cast<uintptr_t>(this) + 0x28u)));
+    u8 version = personal->version;
+    if (version > 2)
+        version = 2;
+    personal->version = version;
+}
+
+#if 0 // not a decomp slot until verified (gen.py skips #if 0)
 // Address: 0x029D9AD8
 void SaveMgr::readPersonalSavedata()
 {
@@ -500,17 +512,6 @@ void SaveMgr::writePersonalSavedata()
      */
 }
 
-// Address: 0x029D9ABC
-void SaveMgr::normalizePersonalSavedataVersion()
-{
-    PersonalSavedata* const personal = reinterpret_cast<PersonalSavedata*>(static_cast<uintptr_t>(
-        decomp::be32(reinterpret_cast<uintptr_t>(this) + 0x28u)));
-    u8 version = personal->version;
-    if (version > 2)
-        version = 2;
-    personal->version = version;
-}
-
 // Address: 0x029F19C4
 u32 crc32OverBytes(const void* data, u32 byteCount)
 {
@@ -549,3 +550,4 @@ void recomputeCrcTrailer(void* block, u32 size)
      * storeBigEndianU32(trailer_ptr, computed)     // sead endian helper vtable @ 0x101929B8
      */
 }
+#endif

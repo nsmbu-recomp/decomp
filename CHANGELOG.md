@@ -16,6 +16,31 @@ Name the symbol, and the address when useful.
 When today's heading is missing, add it at the top.
 Also refresh [docs/progress.md](docs/progress.md) on the same change.
 
+## 2026-12-17
+
+### Decompiled
+
+- **CourseTask::CourseTask** (`0x024BCAA0`) and **CourseTask::~CourseTask** (`0x024BC950`).
+  In-object setup and teardown for the `0x5A4` task blob (layout slots, `FieldGameData`, string bands, delegate node).
+  Does not load packs.
+  Pack load stays in `prepare`.
+  Harness blocked on host `sead::TaskBase` / `CalculateTask` vtables.
+- **AreaTask::AreaTask** (`0x024B5398`) and **AreaTask::~AreaTask** (`0x024B5254`).
+  Controller storage at `+0xCC`, eleven pad lanes, bound box, and singleton disposer.
+  Does not own `course_res_pack` archives.
+  Harness blocked on nested guest memset mocks (ctor) and destructor vptr dispatch (dtor).
+
+### Declared
+
+- **SaveMgr** personal-save and CRC sketches (`readPersonalSavedata` `0x029D9AD8`, `startWritePersonalSavedata` `0x029D8394`, `writePersonalSavedata` `0x029D9CBC`, `crc32OverBytes` `0x029F19C4`, `verifyCrcTrailer` `0x029E2924`, `recomputeCrcTrailer` `0x029E2994`).
+  Kept in place under `#if 0 // not a decomp slot until verified` so `gen.py` does not emit slots.
+  Header declarations stay.
+  Verified SaveMgr bodies remain live in `SaveMgr.cpp`.
+
+- Same `#if 0` wrap for other cpp sketches: `PlayerPosTable::registerPlayer_`, `Prof_24A::{create,getCourseProgressGate_}`, `checkFinalKoopaDemoStoryGate_`, and the six `FinalKoopaDemo` sketch helpers.
+  Live `FinalKoopaDemo` Ready/execute bodies stay outside `#if 0`.
+  Parent dropped that source from `tools/decomp_build/drop.txt`.
+
 ## 2026-12-16
 
 ### Decompiled

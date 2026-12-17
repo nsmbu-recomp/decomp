@@ -1,5 +1,6 @@
 #include <actor/Prof_24A.h>
 
+#if 0 // not a decomp slot until verified (gen.py skips #if 0)
 // Address: 0x029DC7E4
 Prof_24A* Prof_24A::create(const ActorCreateParam& param)
 {
@@ -51,3 +52,4 @@ s32 Prof_24A::getCourseProgressGate_() const
      * return 2;  // course progress byte already set
      */
 }
+#endif

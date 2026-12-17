@@ -43,6 +43,11 @@ A **sketch** is a declaration plus a body that is only a `/* Sketch: ... */` com
 It is not verified.
 A later decompile replaces that comment with real C++.
 
+Wrap every sketch (`// Address:` and the function) in `#if 0 // not a decomp slot until verified` … `#endif`.
+Leave the sketch in the file; do not delete it.
+Parent `gen.py` skips `#if 0` so the sketch does not become a decomp slot.
+Remove the `#if 0` when a verified body replaces the sketch.
+
 Write sketches in that C-like form only.
 Never paste PowerPC (or other) assembly into sketches, changelog notes, progress lines, source or header comments, or developer-doc sketches: no mnemonics (`lwz`, `lfs`, `blr`, …), register names (`r3`, `f0`, …), or instruction listings.
 Game binary disassembly is copyrighted; putting it in the tree is illegal distribution.

@@ -17,7 +17,7 @@ When the source is **not** in `tools/decomp_build/drop.txt`, also compare normal
 That second step is the **boot** column.
 A source named in `drop.txt` stays on the recompiled body in the decomp build, so the harness line alone is the proof.
 
-## Inventory (2026-12-16)
+## Inventory (2026-12-17)
 
 Recount with:
 
@@ -28,11 +28,11 @@ python3 tools/decomp/inventory.py
 | Count | Meaning |
 | --- | --- |
 | ~2880 | Address declarations with no body |
-| 90 | Address bodies (41 under `src/`, 49 header inlines) |
+| 94 | Address bodies (45 under `src/`, 49 header inlines) |
 | 68 | Decomp-build hook slots |
 | 14 | Bodies skipped (port hooks, duplicates, host compile fail) |
 
-This page tracks the **41 `src/` bodies** first.
+This page tracks the **45 `src/` bodies** first.
 Header-only inlines are listed at the end as unchecked unless they fail a later pass.
 
 ## Status legend
@@ -48,16 +48,20 @@ Header-only inlines are listed at the end as unchecked unless they fail a later 
 
 ## `src/` bodies
 
-Harness status 2026-12-16 after fix pass: **35 ok**, 6 blocked (41 rows).
+Harness status 2026-12-17: **35 ok**, 10 blocked (45 rows).
 Boot column still unchecked for non-drop sources.
 
 | Address | Symbol | Source | drop | Harness | Boot | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | `02029B9C` | `sub_02029B9C` | `src/scene/Scene_sub_02029B9C.cpp` | no | ok | unchecked |  |
+| `024B5254` | `AreaTask::~AreaTask` | `src/game/AreaTask.cpp` | yes | blocked | n/a | mkunit deleting dtor jumps guest vptr |
+| `024B5398` | `AreaTask::AreaTask` | `src/game/AreaTask.cpp` | yes | blocked | n/a | Nested memset / base-task mem vs mocks |
 | `024BAC50` | `sub_024BAC50` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
 | `024BAD4C` | `FieldGameData::clearCheckPoint` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
 | `024BADCC` | `FieldGameData::getCheckPointIndexIfMatches` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
 | `024BADF4` | `FieldGameData::setCheckPoint` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
+| `024BC950` | `CourseTask::~CourseTask` | `src/game/CourseTask.cpp` | yes | blocked | n/a | Host sead TaskBase / CalculateTask vtables |
+| `024BCAA0` | `CourseTask::CourseTask` | `src/game/CourseTask.cpp` | yes | blocked | n/a | Host sead TaskBase / CalculateTask vtables |
 | `024BD86C` | `CourseTask::prepare` | `src/game/CourseTask.cpp` | yes | blocked | n/a | Guest null fault before score |
 | `024C1B04` | `FieldGameData::FieldGameData` | `src/game/FieldGame.cpp` | no | ok | unchecked | Guest no-op Bitfield/SlotID ctors |
 | `024C1DF0` | `FieldGameData::sub_024C1DF0` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
@@ -91,9 +95,9 @@ Boot column still unchecked for non-drop sources.
 | `029CF2D0` | `resetMainGameRunState` | `src/system/MainGame.cpp` | yes | blocked | n/a | Null MainGame unless image patched |
 | `029CF590` | `copySaveRecordIntoMainGame` | `src/system/MainGame.cpp` | yes | blocked | n/a | Null MainGame |
 | `029D3150` | `ResMgr::loadCourseResPack` | `src/system/ResMgr.cpp` | yes | blocked | n/a | Host compile fails (sead headers) |
-| `029D7200` | `SaveMgr::writeDefaultPlayerCharacterTables` | `src/system/SaveMgr.cpp` | yes | ok | n/a | |
-| `029D727C` | `SaveMgr::sanitizeRecord` | `src/system/SaveMgr.cpp` | yes | ok | n/a | |
-| `029D7648` | `SaveMgr::applySaveFile` | `src/system/SaveMgr.cpp` | yes | blocked | n/a | Unmappable guest page 0 |
+| `029D7200` | `SaveMgr::writeDefaultPlayerCharacterTables` | `src/system/SaveMgr.cpp` | no | ok | unchecked | Left `drop.txt` 2026-12-17 |
+| `029D727C` | `SaveMgr::sanitizeRecord` | `src/system/SaveMgr.cpp` | no | ok | unchecked | Paired boot exits 0; first status diff at step 315 (also with `NSMBU_DECOMP=none`) |
+| `029D7648` | `SaveMgr::applySaveFile` | `src/system/SaveMgr.cpp` | no | blocked | n/a | Unmappable guest page 0; slot present but leave off `NSMBU_DECOMP_FUNCS` |
 
 ## Unblock work done this pass
 
@@ -115,13 +119,14 @@ Verify could not compile several units until these landed in `vendor/decomp`:
 ## Open harness failures
 
 None of the previous mismatch/error rows remain.
-Six bodies stay **blocked** (null singletons or host compile): `CourseTask::prepare`, `Scene::setCourse_Story`, `resetMainGameRunState`, `copySaveRecordIntoMainGame`, `ResMgr::loadCourseResPack`, `SaveMgr::applySaveFile`.
+Ten bodies stay **blocked**:
+`CourseTask::prepare`, `CourseTask` ctor/dtor, `AreaTask` ctor/dtor, `Scene::setCourse_Story`, `resetMainGameRunState`, `copySaveRecordIntoMainGame`, `ResMgr::loadCourseResPack`, and `SaveMgr::applySaveFile`.
 
 ## Next
 
 1. For each harness-ok row whose source is not in `drop.txt`, run paired boots.
 2. Score or document header inlines.
-3. Strengthen the harness or autoglue for the six blocked `drop.txt` bodies (parent [decomp-autoglue.md](../../docs/plans/decomp-autoglue.md)).
+3. Strengthen the harness or autoglue for the blocked `drop.txt` bodies (parent [decomp-autoglue.md](../../docs/plans/decomp-autoglue.md)), including sead task vtables and destructor vptr dispatch.
 
 ## Header inlines (49)
 

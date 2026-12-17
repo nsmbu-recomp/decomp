@@ -3,11 +3,11 @@
 
 void ActorAdditionalHeap::create()
 {
-    ActorMgr::instance()->createAdditionalHeap(&mpHeap);
+    ActorMgr::instance()->createAdditionalHeap(&mHeap);
 }
 
 void ActorAdditionalHeap::destroy()
 {
     if (ActorMgr::instance() != nullptr)
-        ActorMgr::instance()->destroyAdditionalHeap(&mpHeap);
+        ActorMgr::instance()->destroyAdditionalHeap(&mHeap);
 }

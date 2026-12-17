@@ -1,8 +1,5 @@
 #pragma once
 
-#include <input/SysControllerWrapper.h>
-#include <player/PlayerEnum.h>
-
 #include <framework/seadCalculateTask.h>
 #include <framework/seadTaskMgr.h>
 #include <layer/aglRenderInfo.h>
@@ -55,10 +52,11 @@ public:
     f32 getLoopPosX(f32 x);
 
 private:
-    u8                      _c9;
+    u8                      _c8;
     bool                    mIsPrepareDone;
-    bool                    mIsDrawMethodReady;
-    SysControllerWrapper    mControllerWrapper[cPlayerNum];
+    u8                      _ca;
+    u8                      _cb;
+    u8                      mControllerStorage[0x650];
     sead::BoundBox2f        mBound;
     u32                     mLoopType;
     u32                     _730[(0xBE4 - 0x730) / sizeof(u32)];

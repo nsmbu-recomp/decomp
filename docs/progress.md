@@ -17,17 +17,20 @@ Recount from [port-added-functions.md](port-added-functions.md) when that list c
 | --- | ---: | ---: |
 | CourseInfo | 17 | 0 |
 | FieldGame / FieldPlayerData / InfoStats | 14 | 0 |
-| CourseTask | 1 | 0 |
+| CourseTask | 3 | 0 |
+| AreaTask | 2 | 0 |
 | Scene / MainGame / SaveMgr / ResMgr | 13 | 0 |
 | Boss demo (FinalKoopa path) | 5 | 12 |
 | PlayerPosTable / PlayerMgr helpers | 0 | 8 |
 | State dispatch (layout notes) | 0 | 3 (documented) |
-| **Total (excl. state notes)** | **50** | **20** |
+| **Total (excl. state notes)** | **54** | **20** |
 
 ## Focus
 
-Current port work centers on the finale Bowser demo path.
+Current port work includes level hot-reload ownership (`CourseTask` / `AreaTask` ctor and dtor) and the finale Bowser demo path.
 
+- `CourseTask` and `AreaTask` construct/destroy in-object state only.
+  Pack load stays in `CourseTask::prepare` and `ResMgr::loadCourseResPack`.
 - Ready / execute stubs exist for `BossDemo` and `FinalKoopaDemo`.
 - `Prof_24A::create` and `PlayerPosTable::registerPlayer_` are sketched; remaining PlayerPosTable helpers stay declared only.
 - BattleStDemo / BattleEdDemo bodies for `FinalKoopaDemo` stay declared only (skipped as low-value / poorly mapped for sketch).
@@ -38,6 +41,12 @@ FieldGame checkpoint and coin helpers are already decompiled.
 
 ## Recently landed
 
+- `CourseTask::CourseTask` / `~CourseTask` (`0x024BCAA0` / `0x024BC950`) and `AreaTask::AreaTask` / `~AreaTask` (`0x024B5398` / `0x024B5254`) written for hot-reload ownership.
+  Harness blocked (sead task vtables; AreaTask mem/vptr).
+  Both sources stay in parent `drop.txt`.
+- `SaveMgr.cpp` left parent `drop.txt` (2026-12-17).
+  Verified slots cover `sanitizeRecord` / `writeDefaultPlayerCharacterTables` and related complete bodies.
+  All cpp sketches (SaveMgr personal/CRC, PlayerPosTable, Prof_24A, FinalKoopa*) stay under `#if 0` until verified.
 - `Prof_24A::create` (`0x029DC7E4`) sketched: zone actor alloc, scroll AABB from spawn nybbles, Location register on course data, `mIsActive`.
 - `PlayerPosTable::registerPlayer_` (`0x028F2188`) sketched: per-slot player / pos / speed pointers; mask bit set in `PlayerMgr::setPlayer`.
 - `crc32OverBytes` (`0x029F19C4`) sketched: lazy CRC-32 table (`0xEDB88320`) plus byte loop for trailer helpers.

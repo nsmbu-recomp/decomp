@@ -5,6 +5,21 @@
 
 #include <cstdint>
 
+namespace sead {
+
+TaskBase::TaskBase(const TaskConstructArg& arg)
+{
+    (void)arg;
+}
+
+CalculateTask::CalculateTask(const TaskConstructArg& arg)
+    : TaskBase(arg)
+    , mCalcNode(nullptr)
+{
+}
+
+}  // namespace sead
+
 class ResMgr {
 public:
     static ResMgr* instance();
@@ -33,6 +48,30 @@ constexpr u32 kOsBlockMove = 0x02B07410u;
 constexpr u32 kOpenNamedArchive = 0x02A0A7ACu;
 constexpr u32 kTrackArchive = 0x02A0D584u;
 constexpr u32 kLoadCourseResPack = 0x029D3150u;
+
+constexpr u32 kCalculateTaskCtor = 0x029FC508u;
+constexpr u32 kCalculateTaskDtor = 0x029FC2F0u;
+constexpr u32 kBufferedSafeStringCtor = 0x02A0A2FCu;
+constexpr u32 kBufferedSafeStringDtor = 0x02A0A384u;
+constexpr u32 kCourseTaskTailPartDtor = 0x02A04DE8u;
+constexpr u32 kCourseTaskLayoutPartDtor = 0x02A067C4u;
+constexpr u32 kCourseStringBlockDtor = 0x02A3760Cu;
+constexpr u32 kDelegateListUnlink = 0x029F1A70u;
+constexpr u32 kOperatorDelete = 0x029F1748u;
+constexpr u32 kSingletonDisposerDtor = 0x024BC924u;
+constexpr u32 kFieldGameDataCtor = 0x024C1B04u;
+constexpr u32 kCourseTaskCalculateTypeInfo = 0x100B7210u;
+constexpr u32 kCourseTaskVtbl = 0x100B734Cu;
+constexpr u32 kCourseTaskTypeInfo = 0x100B7404u;
+constexpr u32 kEmptySafeStringEa = 0x100B720Cu;
+constexpr u32 kCourseTaskResourceIdEa = 0x101B8054u;
+constexpr u32 kLayoutRefNameEa = 0x100B7024u;
+constexpr u32 kLayoutRefTypeEa = 0x100B711Cu;
+constexpr u32 kDelegateNodeTypeEa = 0x100B71C4u;
+constexpr u32 kDelegateListenerTypeEa = 0x100B71ECu;
+constexpr u32 kCourseTaskDelegateFn = 0x024C0B70u;
+constexpr u32 kCourseTaskLayoutPartCtor = 0x02A06518u;
+constexpr u32 kCourseTaskTailPartCtor = 0x02A04D54u;
 
 struct GuestName {
     u32 text_ea;
@@ -102,6 +141,84 @@ inline u8* task_byte(CourseTask* task, u32 offset)
 inline u32 task_word(CourseTask* task, u32 offset)
 {
     return guest_word(guest_ea(task) + offset);
+}
+
+void store_be16(uintptr_t ea, u16 value)
+{
+    guest_byte(ea, static_cast<u8>(value >> 8));
+    guest_byte(ea + 1u, static_cast<u8>(value));
+}
+
+void init_guest_name_pair(uintptr_t self, u32 offset)
+{
+    const u32 addr = static_cast<u32>(self + offset);
+    void* ptr;
+    if (addr == 0u)
+    {
+        ptr = decomp::call<void*>(0x029F1594u, 8u);
+        if (ptr == nullptr)
+            return;
+    }
+    else
+    {
+        ptr = reinterpret_cast<void*>(static_cast<uintptr_t>(addr));
+    }
+
+    const u32 ptr_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(ptr));
+    decomp::be32(ptr_ea) = kEmptySafeStringEa;
+    decomp::be32(ptr_ea + 4u) = static_cast<u32>(kArchiveTagEa);
+}
+
+void init_layout_ref_slot(uintptr_t self, u32 offset)
+{
+    const u32 addr = static_cast<u32>(self + offset);
+    if (addr == 0u)
+        return;
+
+    decomp::be32(addr + 0xCu) = 0u;
+    decomp::be32(addr) = kLayoutRefNameEa;
+    store_be16(addr + 8u, 0u);
+    store_be16(addr + 0xAu, 0u);
+    decomp::be32(addr + 4u) = 0u;
+    decomp::be32(addr) = kLayoutRefTypeEa;
+}
+
+void init_course_string_block(uintptr_t self, u32 base, bool zero_leading_word)
+{
+    if (zero_leading_word)
+        decomp::be32(self + base - 4u) = 0u;
+
+    decomp::call<void>(kBufferedSafeStringCtor, reinterpret_cast<void*>(self + base));
+    init_guest_name_pair(self, base + 0x10u);
+    decomp::be32(self + base + 0xCu) = kCourseTaskResourceIdEa;
+    decomp::be32(self + base + 0x18u) = 0u;
+    decomp::be32(self + base + 0x1Cu) = 0u;
+    init_layout_ref_slot(self, base + 0x20u);
+}
+
+void init_course_delegate_node(uintptr_t self)
+{
+    void* const node = reinterpret_cast<void*>(self + 0x450u);
+    decomp::call<void>(kBufferedSafeStringCtor, node);
+
+    const u32 node_ea = static_cast<u32>(self + 0x450u);
+    decomp::be32(node_ea + 0x10u) = 0u;
+    decomp::be32(node_ea + 0xCu) = kDelegateNodeTypeEa;
+    guest_byte(node_ea + 0x38u, 0u);
+    decomp::be32(node_ea + 0x1Cu) = 0u;
+    decomp::be32(node_ea + 0x18u) = node_ea;
+    decomp::be32(node_ea + 0x14u) = 0u;
+
+    const u32 listener_ea = node_ea + 0x24u;
+    if (listener_ea != 0u)
+    {
+        decomp::be32(listener_ea + 4u) = static_cast<u32>(self);
+        decomp::be32(listener_ea) = kDelegateListenerTypeEa;
+        store_be16(listener_ea + 8u, 0u);
+        store_be16(listener_ea + 0xAu, static_cast<u16>(-1));
+        decomp::be32(listener_ea + 0xCu) = kCourseTaskDelegateFn;
+        decomp::be32(node_ea + 0x20u) = listener_ea;
+    }
 }
 
 void call_void(u32 addr)
@@ -441,6 +558,96 @@ void apply_course_timer(CourseInfo* info)
 
 }  // namespace
 
+// Address: 0x024BCAA0
+CourseTask::CourseTask(const sead::TaskConstructArg& arg) : sead::CalculateTask(arg) {
+    uintptr_t self = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    if (self == 0u)
+    {
+        self = reinterpret_cast<uintptr_t>(decomp::call<void*>(0x029F1594u, 0x5A4u));
+        if (self == 0u)
+            return;
+    }
+
+    decomp::call<void>(
+        kCalculateTaskCtor,
+        reinterpret_cast<void*>(self),
+        const_cast<sead::TaskConstructArg*>(&arg),
+        reinterpret_cast<void*>(static_cast<uintptr_t>(kCourseTaskCalculateTypeInfo)));
+
+    decomp::be32(self + 0x70u) = kCourseTaskVtbl;
+    decomp::be32(self + 0x20u) = kCourseTaskTypeInfo;
+
+    for (u32 offset = 0xCCu; offset <= 0x120u; offset += 4u)
+        decomp::be32(self + offset) = 0u;
+    guest_byte(self + 0xC8u, 0u);
+    guest_byte(self + 0xC9u, 0u);
+
+    decomp::call<void>(kFieldGameDataCtor, reinterpret_cast<void*>(self + 0x124u));
+
+    init_course_string_block(self, 0x30Cu, true);
+    init_course_string_block(self, 0x34Cu, false);
+    init_course_string_block(self, 0x38Cu, false);
+    init_course_string_block(self, 0x3CCu, false);
+    init_course_string_block(self, 0x40Cu, false);
+
+    decomp::be32(self + 0x44Cu) = 0u;
+    init_course_delegate_node(self);
+
+    decomp::call<void>(kCourseTaskLayoutPartCtor, reinterpret_cast<void*>(self + 0x48Cu));
+    decomp::call<void>(kCourseTaskTailPartCtor, reinterpret_cast<void*>(self + 0x538u));
+
+    decomp::be32(self + 0x590u) = 0u;
+    guest_byte(self + 0x594u, 0u);
+    decomp::be32(self + 0x598u) = 0xFFFFFFFFu;
+    guest_byte(self + 0x59Cu, 0u);
+    decomp::be32(self + 0x5A0u) = 0u;
+}
+
+// Address: 0x024BC950
+CourseTask::~CourseTask()
+{
+    uintptr_t self = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    const u32 destroy_storage = decomp::guest_gpr(4);
+
+    if (self == 0u)
+        return;
+
+    decomp::be32(self + 0x20u) = kCourseTaskTypeInfo;
+
+    decomp::call<void>(kCourseTaskTailPartDtor, reinterpret_cast<void*>(self + 0x538u), 2u);
+    decomp::call<void>(kCourseTaskLayoutPartDtor, reinterpret_cast<void*>(self + 0x48Cu), 2u);
+
+    if (static_cast<u32>(self + 0x450u) != 0u)
+    {
+        if (guest_byte(self + 0x488u) != 0u)
+        {
+            decomp::be32(self + 0x45Cu) = kDelegateNodeTypeEa;
+            const u32 listener_ea = guest_word(self + 0x46Cu);
+            if (listener_ea != 0u)
+            {
+                decomp::call<void>(kDelegateListUnlink, reinterpret_cast<void*>(self + 0x460u));
+                decomp::be32(self + 0x46Cu) = 0u;
+                const uintptr_t listener = static_cast<uintptr_t>(listener_ea);
+                decomp::be32(listener + 8u) = guest_word(listener + 8u) - 1u;
+            }
+            guest_byte(self + 0x488u, 0u);
+        }
+
+        decomp::call<void>(kBufferedSafeStringDtor, reinterpret_cast<void*>(self + 0x450u), 0u);
+    }
+
+    static constexpr u32 kStringBlockOffsets[] = {0x40Cu, 0x3CCu, 0x38Cu, 0x34Cu, 0x30Cu};
+    for (const u32 offset : kStringBlockOffsets)
+        decomp::call<void>(kCourseStringBlockDtor, reinterpret_cast<void*>(self + offset), 2u);
+
+    decomp::call<void>(kSingletonDisposerDtor, reinterpret_cast<void*>(self + 0xC8u), 2u);
+
+    decomp::call<void>(kCalculateTaskDtor, reinterpret_cast<void*>(self), 0u);
+
+    if ((destroy_storage & 1u) != 0u)
+        decomp::call<void>(kOperatorDelete, reinterpret_cast<void*>(self));
+}
+
 // Address: 0x024BD86C
 void CourseTask::prepare()
 {
@@ -656,3 +863,20 @@ bool ResMgr::loadCourseResPack(const sead::SafeString& level_name, sead::Heap* h
         static_cast<uint32_t>(reinterpret_cast<uintptr_t>(&level_name)),
         static_cast<uint32_t>(reinterpret_cast<uintptr_t>(heap)));
 }
+
+CourseTask* CourseTask::sInstance = nullptr;
+
+// Address: 0x024BC924
+CourseTask::SingletonDisposer_::~SingletonDisposer_()
+{
+    if (mIsSetAsSingleton_)
+        CourseTask::sInstance = nullptr;
+}
+
+namespace sead {
+
+TaskBase::~TaskBase() {}
+
+CalculateTask::~CalculateTask() {}
+
+}  // namespace sead

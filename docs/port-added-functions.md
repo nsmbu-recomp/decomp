@@ -62,9 +62,22 @@ Sources: `src/game/FieldGame.cpp`, `FieldPlayerData.cpp`, `InfoStats.cpp`.
 
 | Symbol | Address | Status |
 | --- | --- | --- |
+| `CourseTask::CourseTask` | `0x024BCAA0` | Decompiled |
+| `CourseTask::~CourseTask` | `0x024BC950` | Decompiled |
 | `CourseTask::prepare` | `0x024BD86C` | Decompiled |
 
-Source: `src/game/CourseTask.cpp` (handwritten structured body).
+Source: `src/game/CourseTask.cpp` (handwritten structured bodies).
+Harness for ctor/dtor is blocked on sead task vtables.
+
+## AreaTask
+
+| Symbol | Address | Status |
+| --- | --- | --- |
+| `AreaTask::AreaTask` | `0x024B5398` | Decompiled |
+| `AreaTask::~AreaTask` | `0x024B5254` | Decompiled |
+
+Source: `src/game/AreaTask.cpp`.
+Harness blocked on nested memset mocks (ctor) and destructor vptr dispatch (dtor).
 
 ## Scene and MainGame / SaveMgr / ResMgr
 

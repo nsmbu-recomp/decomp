@@ -2,6 +2,7 @@
 
 #include <boss/FinalKoopaDemo.h>
 
+#if 0 // not a decomp slot until verified (gen.py skips #if 0)
 // Address: 0x0290FFA8
 bool checkFinalKoopaDemoStoryGate_(FinalKoopaDemo* demo, u32 phase)
 {
@@ -41,3 +42,4 @@ bool checkFinalKoopaDemoStoryGate_(FinalKoopaDemo* demo, u32 phase)
      * }
      */
 }
+#endif

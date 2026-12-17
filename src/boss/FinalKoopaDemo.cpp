@@ -18,6 +18,7 @@ bool FinalKoopaDemo::execute()
     return BossDemo::execute();
 }
 
+#if 0 // not a decomp slot until verified (gen.py skips #if 0)
 // Address: 0x020920A8
 bool FinalKoopaDemo::checkAllPlayersAtDemoWalkTargets_() const
 {
@@ -118,3 +119,4 @@ bool FinalKoopaDemo::checkBattleStDemo()
      * Ready → BattleStDemo always passes this gate for the finale Peach's Castle demo.
      */
 }
+#endif
