@@ -28,6 +28,17 @@ class SpeedUp;
 class CoinEditTutorial;
 class AttentionScreen;
 
+/// Guest SafeString passed to course file registration: cstr at +0, vtable at +4.
+struct GuestArchiveName {
+    u32 text_ea;
+    u32 vtable_ea;
+};
+
+/// Formats `unit/%s.szs` or `rdash://unit/%s.szs` from the member name and registers it with ResMgr.
+/// A leading `Pa0` keeps the unit path. Any other name checks the apply-flag byte at the object behind `0x101E7D9C`.
+// Address: 0x024BD4F8
+void registerCourseArchiveFile(GuestArchiveName* name);
+
 // A Wii U pointer is four bytes. A host pointer is wider, so the slot stays a u32.
 template <typename T>
 struct GuestPtr

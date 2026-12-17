@@ -269,6 +269,12 @@ public:
 public:
     CourseDataFile();
 
+    // Address: 0x02699AD4
+    void loadCourseBin(s32 index);
+
+    // Address: 0x0269972C
+    void parse(const void* image);
+
     const void* getBlock(Block block) const 
     {
         return mBlock[block];
@@ -285,6 +291,7 @@ public:
     const NextGoto* getNextGoto(u8 id) const;
     // Address: 0x02699C08
     const MapActorData* getMapActor(u16 type, const MapActorData* start = nullptr) const;
+    // Address: 0x02699D00
     const AreaData* getAreaData(u8 id, sead::BoundBox2f* box = nullptr) const;
     // Address: 0x0269A020
     const Location* getLocation(sead::BoundBox2f* box, u8 id) const;
@@ -294,7 +301,12 @@ public:
     const RailPoint* getRailPoint(u8 rail_id) const;
 
 private:
-    void getAreaBox_(sead::BoundBox2f* box, const AreaData& area_data, f32 delta = 0.0f) const;
+    // Address: 0x02699C54
+    void getAreaBox_(sead::BoundBox2f* box, const AreaData& area_data, f32 delta) const;
+    /// First AreaData whose world box overlaps @p probe; writes id byte at `AreaData` `+0x0C` to @p out_area_id.
+    // Address: 0x02699D88
+    bool findAreaIdForOverlappingBox_(
+        u8* out_area_id, const sead::BoundBox2f* probe, f32 delta) const;
 
 private:
     u32                                         mIndex;
@@ -316,6 +328,9 @@ public:
     // Address: 0x0269A144
     CourseData();
     ~CourseData();
+
+    // Address: 0x0269A244
+    void loadRecordCourseFiles();
 
     // Address: 0x0269A2DC
     CourseDataFile* getFile(s32 index);
