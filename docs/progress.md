@@ -19,18 +19,18 @@ Recount from [port-added-functions.md](port-added-functions.md) when that list c
 | FieldGame / FieldPlayerData / InfoStats | 14 | 0 |
 | CourseTask | 1 | 0 |
 | Scene / MainGame / SaveMgr / ResMgr | 13 | 0 |
-| Boss demo (FinalKoopa path) | 5 | 13 |
-| PlayerPosTable / PlayerMgr helpers | 0 | 9 |
+| Boss demo (FinalKoopa path) | 5 | 12 |
+| PlayerPosTable / PlayerMgr helpers | 0 | 8 |
 | State dispatch (layout notes) | 0 | 3 (documented) |
-| **Total (excl. state notes)** | **50** | **22** |
+| **Total (excl. state notes)** | **50** | **20** |
 
 ## Focus
 
 Current port work centers on the finale Bowser demo path.
 
 - Ready / execute stubs exist for `BossDemo` and `FinalKoopaDemo`.
-- Scroll-gate helpers (`PlayerPosTable`, `Prof_24A`) are declared only; `checkFinalKoopaDemoStoryGate_` is sketched.
-- BattleStDemo / BattleEdDemo bodies for `FinalKoopaDemo` are still declared only.
+- `Prof_24A::create` and `PlayerPosTable::registerPlayer_` are sketched; remaining PlayerPosTable helpers stay declared only.
+- BattleStDemo / BattleEdDemo bodies for `FinalKoopaDemo` stay declared only (skipped as low-value / poorly mapped for sketch).
 
 Course load is already decompiled.
 FieldGame checkpoint and coin helpers are already decompiled.
@@ -38,6 +38,9 @@ FieldGame checkpoint and coin helpers are already decompiled.
 
 ## Recently landed
 
+- `Prof_24A::create` (`0x029DC7E4`) sketched: zone actor alloc, scroll AABB from spawn nybbles, Location register on course data, `mIsActive`.
+- `PlayerPosTable::registerPlayer_` (`0x028F2188`) sketched: per-slot player / pos / speed pointers; mask bit set in `PlayerMgr::setPlayer`.
+- `crc32OverBytes` (`0x029F19C4`) sketched: lazy CRC-32 table (`0xEDB88320`) plus byte loop for trailer helpers.
 - `recomputeCrcTrailer` (`0x029E2994`) sketched: CRC32 of `block[0 .. size-4)` via `0x029F19C4`, big-endian u32 trailer stored at `block + size - 4`; `writePersonalSavedata` and full save writes.
 - `verifyCrcTrailer` (`0x029E2924`) sketched: CRC32 of `block[0 .. size-4)` vs big-endian trailer at `block + size - 4` (`0x029F19C4`); personal save and `SaveData` block loads.
 - `checkFinalKoopaDemoStoryGate_` (`0x0290FFA8`) sketched: phase dispatch `0`–`4`; phase `1` BattleStDemo applies `0x1023A8EC` sub-index `0` via `sub_0290C688` with no extra gates; phases `3`/`4` require player land + state predicate and advance `demo+0x34`.

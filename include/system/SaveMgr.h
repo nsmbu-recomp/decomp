@@ -392,6 +392,8 @@ struct SaveData
 static_assert(sizeof(SaveData) == 0xB134, "SaveData size mismatch");
 
 // CRC32 over bytes [0, size-4); trailer is big-endian u32 at [size-4, size).
+// Address: 0x029F19C4
+u32 crc32OverBytes(const void* data, u32 byteCount);
 // Address: 0x029E2924
 bool verifyCrcTrailer(const void* block, u32 size);
 // Address: 0x029E2994

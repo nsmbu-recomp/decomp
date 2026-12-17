@@ -86,6 +86,7 @@ Source: `src/game/CourseTask.cpp` (handwritten structured body).
 | `SaveMgr::startWritePersonalSavedata` | `0x029D8394` | Sketched |
 | `SaveMgr::writePersonalSavedata` | `0x029D9CBC` | Sketched |
 | `SaveMgr::normalizePersonalSavedataVersion` | `0x029D9ABC` | Decompiled |
+| `crc32OverBytes` | `0x029F19C4` | Sketched |
 | `verifyCrcTrailer` | `0x029E2924` | Sketched |
 | `recomputeCrcTrailer` | `0x029E2994` | Sketched |
 
@@ -121,7 +122,7 @@ Sources: `src/scene/Scene.cpp`, `Scene_sub_02029B9C.cpp`, `src/system/MainGame.c
 | `FinalKoopaDemo::checkBattleStDemo` | `0x020944B4` | Sketched |
 | `checkFinalKoopaDemoStoryGate_` | `0x0290FFA8` | Sketched |
 | `Prof_24A::Prof_24A` | `0x029DC604` | Declared |
-| `Prof_24A::create` | `0x029DC7E4` | Declared |
+| `Prof_24A::create` | `0x029DC7E4` | Sketched |
 | `Prof_24A::getCourseProgressGate_` | `0x029DCF3C` | Sketched |
 
 Sources: `include/boss/*`, `include/actor/Prof_24A.h`, `src/actor/Prof_24A.cpp`, `src/boss/BossDemo.cpp`, `FinalKoopaDemo.cpp`, `FinalKoopaStoryGate.cpp`.
@@ -132,7 +133,7 @@ Sources: `include/boss/*`, `include/actor/Prof_24A.h`, `src/actor/Prof_24A.cpp`,
 | --- | --- | --- |
 | `PlayerPosTable::initSlots_` | `0x028F2078` | Declared |
 | `PlayerPosTable::instance` | `0x028F20C4` | Declared |
-| `PlayerPosTable::registerPlayer_` | `0x028F2188` | Declared |
+| `PlayerPosTable::registerPlayer_` | `0x028F2188` | Sketched |
 | `PlayerPosTable::unregisterPlayer_` | `0x028F21DC` | Declared |
 | `PlayerPosTable::getWorldPos_` | `0x028F2234` | Declared |
 | `PlayerPosTable::~PlayerPosTable` | `0x028F22AC` | Declared |

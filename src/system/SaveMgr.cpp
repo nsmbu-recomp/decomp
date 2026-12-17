@@ -511,11 +511,29 @@ void SaveMgr::normalizePersonalSavedataVersion()
     personal->version = version;
 }
 
+// Address: 0x029F19C4
+u32 crc32OverBytes(const void* data, u32 byteCount)
+{
+    /* Sketch:
+     * if guest byte at 0x101E7EF8 == 0:
+     *     build 256-entry CRC32 lookup table at 0x105F9A54 (poly 0xEDB88320) @ 0x029F1960
+     *     set guest byte at 0x101E7EF8 to 1
+     * crc = 0xFFFFFFFFu
+     * if byteCount == 0:
+     *     return ~crc
+     * bytes = (const u8*)data
+     * repeat byteCount times:
+     *     tbl_idx = (crc ^ *bytes++) & 0xFF
+     *     crc = lookup_u32(0x105F9A54 + tbl_idx * 4) ^ (crc >> 8)
+     * return ~crc
+     */
+}
+
 // Address: 0x029E2924
 bool verifyCrcTrailer(const void* block, u32 size)
 {
     /* Sketch:
-     * computed = crc32OverBytes(block, size - 4)   // 0x029F19C4, IEEE poly 0xEDB88320
+     * computed = crc32OverBytes(block, size - 4)
      * trailer_ptr = (const u8*)block + size - 4
      * stored = bigEndianU32FromBytes(trailer_ptr)  // sead endian helper vtable @ 0x101929B8
      * return computed == stored
@@ -526,7 +544,7 @@ bool verifyCrcTrailer(const void* block, u32 size)
 void recomputeCrcTrailer(void* block, u32 size)
 {
     /* Sketch:
-     * computed = crc32OverBytes(block, size - 4)   // 0x029F19C4, IEEE poly 0xEDB88320
+     * computed = crc32OverBytes(block, size - 4)
      * trailer_ptr = (u8*)block + size - 4
      * storeBigEndianU32(trailer_ptr, computed)     // sead endian helper vtable @ 0x101929B8
      */

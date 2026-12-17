@@ -27,6 +27,12 @@ Also refresh [docs/progress.md](docs/progress.md) on the same change.
 
 ### Sketched
 
+- **Prof_24A::create** (`0x029DC7E4`). Allocates the 0x50-byte zone actor, builds a scroll-trigger AABB from spawn nybbles, registers a course Location packet (`0x029A7558` / `0x029A65E8`), sets `mIsActive`.
+
+- **PlayerPosTable::registerPlayer_** (`0x028F2188`). Stores `PlayerObject*`, `&mPos`, and speed ptr (`actor+0x78`) for `player_no` in `[0,4)`; `mActiveMask` is set by `PlayerMgr::setPlayer` before the tail call.
+
+- **crc32OverBytes** (`0x029F19C4`). Lazy IEEE CRC-32 table (`0xEDB88320`) then byte loop; used by `verifyCrcTrailer` / `recomputeCrcTrailer`.
+
 - **recomputeCrcTrailer** (`0x029E2994`). Companion to `verifyCrcTrailer`: CRC32 of the first `size - 4` bytes via `0x029F19C4`, written as a big-endian u32 trailer at `block + size - 4`; used by `writePersonalSavedata` and full save writes.
 
 - **verifyCrcTrailer** (`0x029E2924`). `SaveData`-style block check: CRC32 of the first `size - 4` bytes via `0x029F19C4`, compared to the big-endian u32 trailer at `block + size - 4`; used by `readPersonalSavedata` and full save loads.
