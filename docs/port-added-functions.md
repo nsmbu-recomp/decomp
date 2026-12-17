@@ -45,8 +45,8 @@ Sources: `include/game_info/CourseInfo.h`, `src/game_info/CourseInfo.cpp`.
 | `formatCoursePackName` | `0x0269A2B4` | Sketched |
 | `CourseDataFile::loadCourseBin` | `0x02699AD4` | Decompiled |
 | `CourseDataFile::parse` | `0x0269972C` | Decompiled |
-| `CourseDataFile::getAreaData` | `0x02699D00` | Decompiled (verify deferred) |
-| `CourseDataFile::findAreaIdForOverlappingBox_` | `0x02699D88` | Decompiled (verify deferred) |
+| `CourseDataFile::getAreaData` | `0x02699D00` | Decompiled |
+| `CourseDataFile::findAreaIdForOverlappingBox_` | `0x02699D88` | Decompiled |
 | `CourseDataFile::getLocation` | `0x0269A020` | Decompiled |
 | `CourseDataFile::getRailInfo` | `0x0269A0A8` | Decompiled |
 
@@ -95,15 +95,15 @@ Level MapActor spawn manager (`ActorCreateMgr::sInstance` at `0x101C30C0`).
 | Symbol | Address | Status |
 | --- | --- | --- |
 | `ActorCreateMgr::resetAreaEnterPartitionTable_` | `0x02004880` | Decompiled |
-| `ActorCreateMgr::spawnDeferredWalkListHigh_` | `0x02005734` | Decompiled (verify deferred) |
-| `ActorCreateMgr::spawnDeferredWalkListMid_` | `0x0200550C` | Decompiled (verify deferred) |
-| `ActorCreateMgr::walkMapActorsInBox_` | `0x02004EC4` | Decompiled (verify deferred) |
-| `ActorCreateMgr::createForAreaEnter_` | `0x0200684C` | Decompiled (verify deferred) |
-| `ActorCreateMgr::createForAreaEnterB_` | `0x02006F18` | Decompiled (verify deferred) |
-| `ActorCreateMgr::spawnAreaEnterCourseTaskTail_` | `0x02005978` | Decompiled (verify deferred) |
-| `ActorCreateMgr::spawnAreaEnterCourseTaskTailB_` | `0x02006B28` | Decompiled (verify deferred) |
+| `ActorCreateMgr::spawnDeferredWalkListHigh_` | `0x02005734` | Decompiled |
+| `ActorCreateMgr::spawnDeferredWalkListMid_` | `0x0200550C` | Decompiled |
+| `ActorCreateMgr::walkMapActorsInBox_` | `0x02004EC4` | Decompiled |
+| `ActorCreateMgr::createForAreaEnter_` | `0x0200684C` | Decompiled |
+| `ActorCreateMgr::createForAreaEnterB_` | `0x02006F18` | Decompiled |
+| `ActorCreateMgr::spawnAreaEnterCourseTaskTail_` | `0x02005978` | Decompiled |
+| `ActorCreateMgr::spawnAreaEnterCourseTaskTailB_` | `0x02006B28` | Decompiled |
 | `ActorCreateMgr::spawnAreaEnterDeferredQueuedRows_` | `0x0200613C` | Decompiled |
-| `ActorCreateMgr::spawnAreaEnterCourseTaskTailA_` | `0x02005B7C` | Decompiled (verify deferred) |
+| `ActorCreateMgr::spawnAreaEnterCourseTaskTailA_` | `0x02005B7C` | Decompiled |
 | `ActorCreateMgrPrePack::prePackZBiasMapObjWithLayer_` | `0x02004AC0` | Decompiled |
 | `ActorCreateMgrPrePack::prePackZBiasMapObjNoLayer_` | `0x02004B38` | Decompiled |
 | `ActorCreateMgrPrePack::prePackZBiasActorWithLayer_` | `0x02004BB0` | Decompiled |
@@ -120,8 +120,8 @@ Source: `include/actor/ActorCreateMgr.h`, `src/actor/ActorCreateMgr.cpp`; area-e
 | `AreaTask::AreaTask` | `0x024B5398` | Decompiled |
 | `AreaTask::~AreaTask` | `0x024B5254` | Decompiled |
 | `AreaTask::setLoopType` | `0x024B5B20` | Decompiled |
-| `findMapActorAreaHook_1E6ForCurrentArea` | `0x024B6320` | Decompiled (verify deferred) |
-| `AreaTask::setupMapActorAreaHook_1E6` | `0x024B5B84` | Decompiled (verify deferred) |
+| `findMapActorAreaHook_1E6ForCurrentArea` | `0x024B6320` | Decompiled |
+| `AreaTask::setupMapActorAreaHook_1E6` | `0x024B5B84` | Decompiled |
 | `AreaTask::setCourseOut` | `0x024B814C` | Decompiled |
 | `AreaTask::getLoopPosX` | `0x024B8034` | Decompiled |
 
@@ -134,61 +134,61 @@ Ctor/dtor harness blocked on nested memset mocks and destructor vptr dispatch; `
 | --- | --- | --- |
 | `BgUnitTableMgr::initialize` | `0x0268E888` | Decompiled |
 | `BgUnitTableMgr::getGrid` | `0x0268E970` | Decompiled |
-| `BgUnitTableMgr::getBoundUnitArchive_` | `0x0268E944` | Decompiled (verify deferred) |
-| `BgUnitTableMgr::loadLayerBlockGroupSlotHalf_` | `0x0268E8E0` | Decompiled (verify deferred) |
-| `BgUnitTableMgr::resolveUnitStreamPtr_` | `0x0268E914` | Decompiled (verify deferred) |
-| `BgUnitTableMgr::loadFlatUnit_` | `0x0268E99C` | Decompiled (verify deferred) |
-| `BgUnitTableMgr::storeFlatUnit_` | `0x0268E9D0` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter93_` | `0x026973AC` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter92_` | `0x02697130` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter91_` | `0x02696F64` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter90_` | `0x02696D1C` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter83_` | `0x02696A7C` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter82_` | `0x02696810` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter81_` | `0x0269657C` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyPackedTileWriter80_` | `0x0269631C` | Decompiled (verify deferred) |
-| `BgUnitGrid::loadPendingUnitHalfword_` | `0x02695A80` | Decompiled (verify deferred) |
-| `BgUnitGrid::rewriteLayeredPendingUnit_` | `0x02695AC4` | Decompiled (verify deferred) |
-| `BgUnitGrid::probeLayeredNeighborCol_` | `0x02697EF4` | Decompiled (verify deferred) |
-| `BgUnitGrid::probeLayeredNeighborRow_` | `0x02697FF0` | Decompiled (verify deferred) |
-| `BgUnitGrid::probeLayeredNeighborBoth_` | `0x026980EC` | Decompiled (verify deferred) |
-| `BgUnitGrid::precommitLayeredApply_` | `0x026982D0` | Decompiled (verify deferred) |
-| `BgUnitGrid::commitApplyUnitHalfword_` | `0x02698454` | Decompiled (verify deferred) |
-| `BgUnitGrid::stampUnitCell_` | `0x02695B5C` | Decompiled (verify deferred) |
-| `BgUnitGrid::stampStreamRowForward_` | `0x02695BDC` | Decompiled (verify deferred) |
-| `BgUnitGrid::stampStreamRowReverse_` | `0x02695E00` | Decompiled (verify deferred) |
-| `BgUnitGrid::stampStreamSegmented_` | `0x02696018` | Decompiled (verify deferred) |
-| `BgUnitGrid::stampStreamCellsMode23_` | `0x02696268` | Decompiled (verify deferred) |
-| `BgUnitGrid::stampStreamCells_` | `0x0269616C` | Decompiled (verify deferred) |
-| `BgUnitGrid::finishApplyStreamHeavy_` | `0x026977AC` | Decompiled (verify deferred) |
-| `BgUnitGrid::finishApplyStreamLight_` | `0x02697548` | Decompiled (verify deferred) |
-| `BgUnitGrid::applyArchiveRecord_` | `0x02697EDC` | Decompiled (verify deferred) |
-| `BgUnitGrid::initApplyLayerSlots_` | `0x02697934` | Decompiled (verify deferred) |
-| `BgUnitGrid::wireApplyLayerSlots_` | `0x02697A48` | Decompiled (verify deferred) |
-| `BgUnitGrid::setupCreateBuffers_` | `0x026952A4` | Decompiled (verify deferred) |
-| `BgUnitGrid::clearParseDwordSlots_` | `0x02695334` | Decompiled (verify deferred) |
-| `BgUnitGrid::clearParseBlockTables_` | `0x02695374` | Decompiled (verify deferred) |
-| `BgUnitGrid::allocBlockUnitBuffer_` | `0x026953C4` | Decompiled (verify deferred) |
-| `BgUnitGrid::prepAreaBlockBuffers_` | `0x02695468` | Decompiled (verify deferred) |
-| `BgUnitGrid::initParseArchive_` | `0x02695650` | Decompiled (verify deferred) |
-| `BgUnitGrid::walkArchiveImage_` | `0x02695678` | Decompiled (verify deferred) |
-| `BgUnitGrid::parseArchive_` | `0x026957D0` | Decompiled (verify deferred) |
-| `BgUnitGrid::create` | `0x02695844` | Decompiled (verify deferred) |
+| `BgUnitTableMgr::getBoundUnitArchive_` | `0x0268E944` | Decompiled |
+| `BgUnitTableMgr::loadLayerBlockGroupSlotHalf_` | `0x0268E8E0` | Decompiled |
+| `BgUnitTableMgr::resolveUnitStreamPtr_` | `0x0268E914` | Decompiled |
+| `BgUnitTableMgr::loadFlatUnit_` | `0x0268E99C` | Decompiled |
+| `BgUnitTableMgr::storeFlatUnit_` | `0x0268E9D0` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter93_` | `0x026973AC` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter92_` | `0x02697130` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter91_` | `0x02696F64` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter90_` | `0x02696D1C` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter83_` | `0x02696A7C` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter82_` | `0x02696810` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter81_` | `0x0269657C` | Decompiled |
+| `BgUnitGrid::applyPackedTileWriter80_` | `0x0269631C` | Decompiled |
+| `BgUnitGrid::loadPendingUnitHalfword_` | `0x02695A80` | Decompiled |
+| `BgUnitGrid::rewriteLayeredPendingUnit_` | `0x02695AC4` | Decompiled |
+| `BgUnitGrid::probeLayeredNeighborCol_` | `0x02697EF4` | Decompiled |
+| `BgUnitGrid::probeLayeredNeighborRow_` | `0x02697FF0` | Decompiled |
+| `BgUnitGrid::probeLayeredNeighborBoth_` | `0x026980EC` | Decompiled |
+| `BgUnitGrid::precommitLayeredApply_` | `0x026982D0` | Decompiled |
+| `BgUnitGrid::commitApplyUnitHalfword_` | `0x02698454` | Decompiled |
+| `BgUnitGrid::stampUnitCell_` | `0x02695B5C` | Decompiled |
+| `BgUnitGrid::stampStreamRowForward_` | `0x02695BDC` | Decompiled |
+| `BgUnitGrid::stampStreamRowReverse_` | `0x02695E00` | Decompiled |
+| `BgUnitGrid::stampStreamSegmented_` | `0x02696018` | Decompiled |
+| `BgUnitGrid::stampStreamCellsMode23_` | `0x02696268` | Decompiled |
+| `BgUnitGrid::stampStreamCells_` | `0x0269616C` | Decompiled |
+| `BgUnitGrid::finishApplyStreamHeavy_` | `0x026977AC` | Decompiled |
+| `BgUnitGrid::finishApplyStreamLight_` | `0x02697548` | Decompiled |
+| `BgUnitGrid::applyArchiveRecord_` | `0x02697EDC` | Decompiled |
+| `BgUnitGrid::initApplyLayerSlots_` | `0x02697934` | Decompiled |
+| `BgUnitGrid::wireApplyLayerSlots_` | `0x02697A48` | Decompiled |
+| `BgUnitGrid::setupCreateBuffers_` | `0x026952A4` | Decompiled |
+| `BgUnitGrid::clearParseDwordSlots_` | `0x02695334` | Decompiled |
+| `BgUnitGrid::clearParseBlockTables_` | `0x02695374` | Decompiled |
+| `BgUnitGrid::allocBlockUnitBuffer_` | `0x026953C4` | Decompiled |
+| `BgUnitGrid::prepAreaBlockBuffers_` | `0x02695468` | Decompiled |
+| `BgUnitGrid::initParseArchive_` | `0x02695650` | Decompiled |
+| `BgUnitGrid::walkArchiveImage_` | `0x02695678` | Decompiled |
+| `BgUnitGrid::parseArchive_` | `0x026957D0` | Decompiled |
+| `BgUnitGrid::create` | `0x02695844` | Decompiled |
 | `BgUnitGrid::getBlockKey` | `0x026958D0` | Decompiled |
 | `BgUnitGrid::getUnitPtr` | `0x02695900` | Decompiled |
 | `Bg::getUnit` | `0x02684F74` | Decompiled |
 | `Bg::getUnitCurrentCdFile` | `0x02685000` | Decompiled |
 | `Bg::getBgCheckData` | `0x026850F0` | Decompiled |
 | `Bg::setUnitCurrentCdFile` | `0x026854A8` | Decompiled |
-| `Bg::encodeUnitCode_` | `0x026953B0` | Decompiled (verify deferred) |
-| `Bg::remapUnitProbe_` | `0x0268ED74` | Decompiled (verify deferred) |
-| `Bg::lookupRefreshUnitNibbleHalfword_` | `0x02695984` | Decompiled (verify deferred) |
-| `Bg::fillRefreshUnitCellScratch_` | `0x02685288` | Decompiled (verify deferred) |
-| `Bg::refreshUnitCell_` | `0x02685310` | Decompiled (verify deferred) |
+| `Bg::encodeUnitCode_` | `0x026953B0` | Decompiled |
+| `Bg::remapUnitProbe_` | `0x0268ED74` | Decompiled |
+| `Bg::lookupRefreshUnitNibbleHalfword_` | `0x02695984` | Decompiled |
+| `Bg::fillRefreshUnitCellScratch_` | `0x02685288` | Decompiled |
+| `Bg::refreshUnitCell_` | `0x02685310` | Decompiled |
 | `Bg::setUnit` | `0x02685378` | Decompiled |
-| `BgRenderer::initialize` | `0x0268F7F0` | Decompiled (verify deferred) |
+| `BgRenderer::initialize` | `0x0268F7F0` | Decompiled |
 
-Sources: `include/map/Bg.h`, `include/map/BgUnitTableMgr.h`, `include/map/BgUnitGrid.h`, `src/map/Bg.cpp`, `src/map/BgUnitTableMgrFlat.cpp`, `src/map/BgUnitGrid.cpp`, `src/map/BgUnitGridCommit.cpp`, `src/map/BgUnitGridApply.cpp`, `include/map/BgRenderer.h`, `src/map/BgRendererInitialize.cpp`. Tile grid read/write for phase 2b hot-reload; `BgUnitTableMgr::initialize` / `getGrid` via `verify.py --src vendor/decomp/src/map/Bg.cpp -only 0268E888` / `0268E970`; `getUnit` / `getUnitCurrentCdFile` verify in `tools/verify/units/bg_get_unit.txt`; `getBlockKey` / `getUnitPtr` in `tools/verify/units/bg_unit_grid.txt`; `getBgCheckData` via `verify.py --src vendor/decomp/src/map/Bg.cpp -only 026850F0`; `setUnit` / `setUnitCurrentCdFile` via `verify.py --src vendor/decomp/src/map/Bg.cpp -only 02685378` / `026854A8`. `BgUnitGrid::create` and `BgRenderer::initialize` bodies landed; harness `02695844` / `0268F7F0` verify deferred.
+Sources: `include/map/Bg.h`, `include/map/BgUnitTableMgr.h`, `include/map/BgUnitGrid.h`, `src/map/Bg.cpp`, `src/map/BgUnitTableMgrFlat.cpp`, `src/map/BgUnitGrid.cpp`, `src/map/BgUnitGridCommit.cpp`, `src/map/BgUnitGridApply.cpp`, `include/map/BgRenderer.h`, `src/map/BgRendererInitialize.cpp`. Tile grid read/write for phase 2b hot-reload; `BgUnitTableMgr::initialize` / `getGrid` via `verify.py --src vendor/decomp/src/map/Bg.cpp -only 0268E888` / `0268E970`; `getUnit` / `getUnitCurrentCdFile` verify in `tools/verify/units/bg_get_unit.txt`; `getBlockKey` / `getUnitPtr` in `tools/verify/units/bg_unit_grid.txt`; `getBgCheckData` via `verify.py --src vendor/decomp/src/map/Bg.cpp -only 026850F0`; `setUnit` / `setUnitCurrentCdFile` via `verify.py --src vendor/decomp/src/map/Bg.cpp -only 02685378` / `026854A8`; `BgRenderer::initialize` via `verify.py --src vendor/decomp/src/map/BgRendererInitialize.cpp -only 0268F7F0`.
 
 ## Scene and MainGame / SaveMgr / ResMgr
 

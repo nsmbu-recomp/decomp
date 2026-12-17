@@ -1,7 +1,5 @@
 #pragma once
 
-#include <actor/ActorCreateMgr.h>
-
 /// Area-enter @c CourseTask player-mode-2 tail for spawn path B (`0x02006B28`).
 /// Path A uses sibling `spawnAreaEnterCourseTaskTailA_` (`0x02005B7C`, @c ActorCreateMgrEnterTailA.*).
 /// Shared player-mode-3 tail is `spawnAreaEnterCourseTaskTail_` (`0x02005978`).

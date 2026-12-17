@@ -1,6 +1,24 @@
 #pragma once
 
-#include <actor/ActorCreateMgrWalk.h>
+#include <basis/seadTypes.h>
+
+struct MapActorData;
+
+/// Growable pointer table used during area-enter box walks (count, capacity, slot array).
+struct MapActorWalkList
+{
+    u32 count;
+    u32 limit;
+    u32* slots;
+};
+
+/// 12-byte triple stamped into walk lists before deferred spawn (spawn flag pointer, entry, profile object).
+struct MapActorWalkRecord
+{
+    u32 spawn_flag_ptr;
+    u32 entry_ptr;
+    u32 profile_object_ptr;
+};
 
 /// Area-enter deferred-spawn helper for the high-priority walk list (`this` dword `+0x24`).
 /// Sibling of region A at @c 0x0200550C (mid list at `+0x20`).

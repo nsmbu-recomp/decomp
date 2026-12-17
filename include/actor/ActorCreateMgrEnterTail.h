@@ -1,6 +1,6 @@
 #pragma once
 
-#include <actor/ActorCreateMgr.h>
+#include <basis/seadTypes.h>
 
 /// Area-enter @c CourseTask player-mode-3 tail (`0x02005978`) — shared by path A and path B enter routines.
 /// Sibling player-mode-2 tails are `0x02005B7C` (path A) and `0x02006B28` (path B).

@@ -13,6 +13,22 @@ constexpr u32 kCourseDataGetFile = 0x0269A2DCu;
 constexpr u32 kGuestArchiveHeapAllocFn = 0x29F18DCu;
 constexpr u32 kEncodeUnitCodeFn = 0x026953B0u;
 
+constexpr u32 kFnSetupCreateBuffers = 0x026952A4u;
+constexpr u32 kFnAllocBlockUnitBuffer = 0x026953C4u;
+constexpr u32 kFnPrepAreaBlockBuffers = 0x02695468u;
+constexpr u32 kFnInitParseArchive = 0x02695650u;
+constexpr u32 kFnWalkArchiveImage = 0x02695678u;
+constexpr u32 kFnParseArchive = 0x026957D0u;
+constexpr u32 kFnInitApplyLayerSlots = 0x02697934u;
+constexpr u32 kFnWireApplyLayerSlots = 0x02697A48u;
+constexpr u32 kFnFinishApplyStreamLight = 0x02697548u;
+constexpr u32 kFnFinishApplyStreamHeavy = 0x026977ACu;
+constexpr u32 kFnApplyArchiveRecord = 0x02697EDCu;
+constexpr u32 kFnApplyArchiveRecordStream = 0x026978ECu;
+constexpr u32 kFnApplyArchiveRecordPacked = 0x02697B2Cu;
+constexpr u32 kFnClearParseDwordSlots = 0x02695334u;
+constexpr u32 kFnClearParseBlockTables = 0x02695374u;
+
 constexpr u32 kBlockFloatBiasEa = 0x100E5CF8u;
 constexpr u32 kBlockExtentEa = 0x100E5CF0u;
 constexpr u32 kAreaBoundsFloatBiasEa = 0x100E5D00u;
@@ -190,7 +206,8 @@ struct ApplyLayerSlot
 void applyArchiveRecordPacked_(void* grid, void* apply_ctx, void* archive_image)
 {
     u8 work_raw[kApplyLayerSlots * kApplyLayerSlotBytes]{};
-    decomp::call<void>(kGuestMemset9Fn, work_raw, 0, 9u);
+    for (u32 i = 0; i < 9u; ++i)
+        work_raw[i] = 0u;
 
     BgUnitGrid::initApplyLayerSlots_(work_raw, work_raw, apply_ctx);
     BgUnitGrid::wireApplyLayerSlots_(work_raw, apply_ctx);
@@ -325,6 +342,8 @@ void applyArchiveRecordPacked_(void* grid, void* apply_ctx, void* archive_image)
     }
 }
 
+} // namespace
+
 // Address: 0x02695998
 void BgUnitGrid::ensureApplyBlockBuffer_(
     void* grid, void* apply_ctx, void* archive_image)
@@ -451,6 +470,7 @@ void BgUnitGrid::stampStreamRowForward_(
     u8* const stream = unitStreamFromApplyCtx(apply_ctx);
 
     u32 stream_start = stream_start_in;
+    u32 tag_index = stream_start_in;
     s32 stamped_count = 0;
     s32 remaining_fill = fill_width;
 
@@ -466,7 +486,7 @@ void BgUnitGrid::stampStreamRowForward_(
             stream_start += 3u;
 
             if (stream_start >= stream_end)
-                goto row_epilogue;
+                goto row_finish;
 
             remaining_fill -= 1;
             stamped_count += 1;
@@ -477,9 +497,9 @@ void BgUnitGrid::stampStreamRowForward_(
     }
 
     if (stream_start >= stream_end)
-        goto row_epilogue;
+        goto row_finish;
 
-    u32 tag_index = stream_start;
+    tag_index = stream_start;
     if (stream[tag_index] == kStreamRowTagOpcode)
         goto found_row_tag;
 
@@ -580,6 +600,8 @@ row_epilogue:
         reinterpret_cast<u8*>(apply_ctx),
         kApplyOffCursorRow,
         static_cast<u16>(applyCtxU16(apply_ctx, kApplyOffCursorRow) + 1u));
+row_finish:
+    return;
 }
 
 // Address: 0x02695E00
@@ -596,6 +618,7 @@ void BgUnitGrid::stampStreamRowReverse_(
 
     const s32 magnitude = -fill_width;
     u32 stream_index = stream_end - 3u;
+    u32 tag_index = stream_index;
     s32 stamped_count = 0;
     s32 remaining_fill = magnitude;
 
@@ -630,7 +653,7 @@ void BgUnitGrid::stampStreamRowReverse_(
     if (stream_index < stream_start)
         goto row_epilogue;
 
-    u32 tag_index = stream_index;
+    tag_index = stream_index;
     if (stream[tag_index] == kStreamRowTagOpcode)
         goto found_row_tag;
 
@@ -1109,6 +1132,8 @@ void BgUnitGrid::finishApplyStreamHeavy_(
     }
 }
 
+namespace {
+
 void applyArchiveRecordStream_(void* grid, void* apply_ctx, void* archive_image, u32 stream_pos)
 {
     u8* stream = unitStreamFromApplyCtx(apply_ctx);
@@ -1145,21 +1170,34 @@ void applyArchiveRecordStream_(void* grid, void* apply_ctx, void* archive_image,
 
 } // namespace
 
+// Address: 0x026978EC
+void BgUnitGrid::applyArchiveRecordStreamEntry_(
+    void* grid, void* apply_ctx, void* archive_image)
+{
+    applyArchiveRecordStream_(grid, apply_ctx, archive_image, 0u);
+}
+
+// Address: 0x02697B2C
+void BgUnitGrid::applyArchiveRecordPackedEntry_(
+    void* grid, void* apply_ctx, void* archive_image)
+{
+    applyArchiveRecordPacked_(grid, apply_ctx, archive_image);
+}
+
 // Address: 0x02697EDC
 void BgUnitGrid::applyArchiveRecord_(void* grid, void* apply_ctx, void* archive_image)
 {
     u8* stream = unitStreamFromApplyCtx(apply_ctx);
     const u8 lead = stream[0];
-    if ((lead & 0x80u) != 0u)
-        applyArchiveRecordPacked_(grid, apply_ctx, archive_image);
+    if ((lead & 0x80u) == 0u)
+        applyArchiveRecordStreamEntry_(grid, apply_ctx, archive_image);
     else
-        applyArchiveRecordStream_(grid, apply_ctx, archive_image, 0u);
+        applyArchiveRecordPackedEntry_(grid, apply_ctx, archive_image);
 }
 
 // Address: 0x02695678
 void BgUnitGrid::walkArchiveImage_(void* grid, void* bound_archive, void* archive_image)
 {
-    (void)bound_archive;
     void* mgr =
         reinterpret_cast<void*>(static_cast<uintptr_t>(decomp::be32(kBgUnitTableMgrEa)));
     const u32 layer = decomp::be32(reinterpret_cast<uintptr_t>(grid) + kGridLayerOff);
@@ -1170,7 +1208,7 @@ void BgUnitGrid::walkArchiveImage_(void* grid, void* bound_archive, void* archiv
     const uintptr_t walk_base = reinterpret_cast<uintptr_t>(walk_sp);
     const uintptr_t apply_ctx = walk_base + kWalkApplyCtxBias;
 
-    u8* cursor = static_cast<u8*>(archive_image);
+    u8* cursor = static_cast<u8*>(bound_archive);
     while (true)
     {
         const u16 tag = decomp::be16(reinterpret_cast<uintptr_t>(cursor));
@@ -1215,7 +1253,7 @@ void BgUnitGrid::walkArchiveImage_(void* grid, void* bound_archive, void* archiv
                 write_be16(walk_sp, kWalkSpBlockRow, static_cast<u16>(slot_c & 0x0Fu));
             }
 
-            applyArchiveRecord_(grid, apply_ctx, archive_image);
+            applyArchiveRecord_(grid, reinterpret_cast<void*>(apply_ctx), archive_image);
         }
 
         cursor += 0x10u;
@@ -1288,13 +1326,12 @@ void BgUnitGrid::allocBlockUnitBuffer_(void* grid, u32 block_index, void* archiv
     else
         write_be32(reinterpret_cast<u8*>(grid), 0u, static_cast<u32>(reinterpret_cast<uintptr_t>(block)));
 
-    const u16 encoded =
-        decomp::call<u16>(kEncodeUnitCodeFn, kBlockUnitDefaultId);
-    const u32 fill_word = static_cast<u32>(encoded);
     uintptr_t cursor = reinterpret_cast<uintptr_t>(block) - 2u;
     for (u32 i = 0; i < kBlockUnitCellInitCount; ++i)
     {
-        decomp::be32(cursor + 2u) = fill_word;
+        const u16 encoded =
+            decomp::call<u16>(kEncodeUnitCodeFn, kBlockUnitDefaultId);
+        decomp::be16(cursor + 2u) = encoded;
         cursor += 2u;
     }
 
@@ -1305,7 +1342,8 @@ void BgUnitGrid::allocBlockUnitBuffer_(void* grid, u32 block_index, void* archiv
 void BgUnitGrid::prepAreaBlockBuffers_(void* grid, void* archive_image)
 {
     CourseData* const course_data =
-        reinterpret_cast<CourseData*>(decomp::be32(kCourseDataInstanceEa));
+        reinterpret_cast<CourseData*>(
+            static_cast<uintptr_t>(static_cast<u32>(decomp::be32(kCourseDataInstanceEa))));
     const s32 file_index =
         static_cast<s32>(decomp::be32(reinterpret_cast<uintptr_t>(grid) + kGridSetupFileOff));
     CourseDataFile* const course_file =

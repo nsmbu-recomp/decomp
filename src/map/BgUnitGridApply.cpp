@@ -2,6 +2,8 @@
 
 #include <cstddef>
 
+extern "C" void vm_st32(uint32_t ea, uint32_t v);
+
 namespace {
 
 struct ApplyLayerSlot
@@ -10,6 +12,27 @@ struct ApplyLayerSlot
     u32 stride;
     u32 repeat;
 };
+
+constexpr u32 kLayerSlotHeadOff = 0u;
+constexpr u32 kLayerSlotStrideOff = 4u;
+constexpr u32 kLayerSlotRepeatOff = 8u;
+constexpr u32 kApplyLayerSlotBytes = 0xCu;
+
+u32 layerSlotFieldU32(const void* layer_slots, u32 slot_index, u32 field_off)
+{
+    const uintptr_t ea =
+        reinterpret_cast<uintptr_t>(layer_slots) + slot_index * kApplyLayerSlotBytes +
+        field_off;
+    return decomp::be32(ea);
+}
+
+void setLayerSlotFieldU32(void* layer_slots, u32 slot_index, u32 field_off, u32 value)
+{
+    const uintptr_t ea =
+        reinterpret_cast<uintptr_t>(layer_slots) + slot_index * kApplyLayerSlotBytes +
+        field_off;
+    decomp::be32(ea) = value;
+}
 
 constexpr u32 kApplyOffUnitStream = 0xC00u;
 constexpr u32 kApplyLayerSlots = 3u;
@@ -39,7 +62,7 @@ struct ApplyWalkStep
     u32 alt_reload_a;
 };
 
-inline u16& applyCtxHalf(void* apply_ctx, u32 offset)
+inline decomp::Be16 applyCtxHalf(void* apply_ctx, u32 offset)
 {
     return decomp::be16(reinterpret_cast<uintptr_t>(apply_ctx) + offset);
 }
@@ -60,7 +83,6 @@ void BgUnitGrid::initApplyLayerSlots_(
     const u32 stream_ea =
         decomp::be32(reinterpret_cast<uintptr_t>(apply_ctx) + kApplyOffUnitStream);
     u8* unit_stream = reinterpret_cast<u8*>(static_cast<uintptr_t>(stream_ea));
-    auto* slots = reinterpret_cast<ApplyLayerSlot*>(layer_slots);
 
     u32 slot_index = 0u;
     u32 stride_tag = slot_index;
@@ -73,9 +95,12 @@ void BgUnitGrid::initApplyLayerSlots_(
         {
             if (opcode == kStreamRepeatOpcode)
             {
-                ApplyLayerSlot& slot = slots[slot_index];
-                slot.stride = stride_tag;
-                slot.repeat += 1u;
+                setLayerSlotFieldU32(layer_slots, slot_index, kLayerSlotStrideOff, stride_tag);
+                setLayerSlotFieldU32(
+                    layer_slots,
+                    slot_index,
+                    kLayerSlotRepeatOff,
+                    layerSlotFieldU32(layer_slots, slot_index, kLayerSlotRepeatOff) + 1u);
                 stream_idx += 1u;
                 stride_tag = 0u;
                 opcode = unit_stream[stream_idx];
@@ -84,7 +109,7 @@ void BgUnitGrid::initApplyLayerSlots_(
                 continue;
             }
 
-            if ((opcode & 0x80u) == 0u)
+            if ((opcode & 0x80u) != 0u)
             {
                 stream_idx += 3u;
                 stride_tag += 1u;
@@ -96,8 +121,8 @@ void BgUnitGrid::initApplyLayerSlots_(
 
             if (opcode == kStreamResetLayer1)
             {
-                slots[1].stride = 0u;
-                slots[1].repeat = 0u;
+                setLayerSlotFieldU32(layer_slots, 1u, kLayerSlotStrideOff, 0u);
+                setLayerSlotFieldU32(layer_slots, 1u, kLayerSlotRepeatOff, 0u);
                 stream_idx += 1u;
                 slot_index = 1u;
                 stride_tag = 0u;
@@ -110,8 +135,8 @@ void BgUnitGrid::initApplyLayerSlots_(
             u32 target_slot = 0u;
             if (opcode == kStreamResetLayer2)
                 target_slot = 2u;
-            slots[target_slot].stride = 0u;
-            slots[target_slot].repeat = 0u;
+            setLayerSlotFieldU32(layer_slots, target_slot, kLayerSlotStrideOff, 0u);
+            setLayerSlotFieldU32(layer_slots, target_slot, kLayerSlotRepeatOff, 0u);
             stream_idx += 1u;
             stride_tag = 0u;
             opcode = unit_stream[stream_idx];
@@ -124,8 +149,11 @@ void BgUnitGrid::initApplyLayerSlots_(
     u32 ctx_layer_bias = 0u;
     for (u32 layer = 0u; layer < kApplyLayerSlots; ++layer)
     {
-        if (slots[layer].repeat > 0u)
-            slots[layer].head = static_cast<u32>(ctx + ctx_layer_bias);
+        if (layerSlotFieldU32(layer_slots, layer, kLayerSlotRepeatOff) > 0u)
+        {
+            setLayerSlotFieldU32(
+                layer_slots, layer, kLayerSlotHeadOff, static_cast<u32>(ctx + ctx_layer_bias));
+        }
         ctx_layer_bias += kApplyCtxLayerStride;
     }
 }
@@ -136,7 +164,6 @@ void BgUnitGrid::wireApplyLayerSlots_(void* layer_slots, void* apply_ctx)
     const u32 stream_ea =
         decomp::be32(reinterpret_cast<uintptr_t>(apply_ctx) + kApplyOffUnitStream);
     u8* unit_stream = reinterpret_cast<u8*>(static_cast<uintptr_t>(stream_ea));
-    auto* slots = reinterpret_cast<ApplyLayerSlot*>(layer_slots);
 
     u32 slot_index = 0u;
     u32 stride_tag = 0u;
@@ -150,14 +177,14 @@ void BgUnitGrid::wireApplyLayerSlots_(void* layer_slots, void* apply_ctx)
     {
         if (opcode == kStreamRepeatOpcode)
         {
-            ApplyLayerSlot& slot = slots[slot_index];
             stride_tag += 1u;
             stream_idx += 1u;
-            if (stride_tag < slot.repeat)
+            if (stride_tag <
+                layerSlotFieldU32(layer_slots, slot_index, kLayerSlotRepeatOff))
             {
-                u32* head_table =
-                    reinterpret_cast<u32*>(static_cast<uintptr_t>(slot.head));
-                head_table[stride_tag] = stream_idx;
+                const u32 head_ea =
+                    layerSlotFieldU32(layer_slots, slot_index, kLayerSlotHeadOff);
+                vm_st32(head_ea + stride_tag * 4u, stream_idx);
             }
             opcode = unit_stream[stream_idx];
             if (opcode == kStreamEnd)
@@ -165,7 +192,7 @@ void BgUnitGrid::wireApplyLayerSlots_(void* layer_slots, void* apply_ctx)
             continue;
         }
 
-        if ((opcode & 0x80u) == 0u)
+        if ((opcode & 0x80u) != 0u)
         {
             stream_idx += 3u;
             opcode = unit_stream[stream_idx];
@@ -177,9 +204,8 @@ void BgUnitGrid::wireApplyLayerSlots_(void* layer_slots, void* apply_ctx)
         if (opcode == kStreamResetLayer1)
         {
             stream_idx += 1u;
-            u32* head_ptr =
-                reinterpret_cast<u32*>(static_cast<uintptr_t>(slots[1].head));
-            *head_ptr = stream_idx;
+            const u32 head_ea = layerSlotFieldU32(layer_slots, 1u, kLayerSlotHeadOff);
+            vm_st32(head_ea, stream_idx);
             slot_index = 1u;
             stride_tag = 0u;
             opcode = unit_stream[stream_idx];
@@ -192,9 +218,9 @@ void BgUnitGrid::wireApplyLayerSlots_(void* layer_slots, void* apply_ctx)
         if (opcode == kStreamResetLayer2)
             target_slot = 2u;
         stream_idx += 1u;
-        u32* head_ptr =
-            reinterpret_cast<u32*>(static_cast<uintptr_t>(slots[target_slot].head));
-        *head_ptr = stream_idx;
+        const u32 head_ea =
+            layerSlotFieldU32(layer_slots, target_slot, kLayerSlotHeadOff);
+        vm_st32(head_ea, stream_idx);
         stride_tag = 0u;
         opcode = unit_stream[stream_idx];
         if (opcode == kStreamEnd)
@@ -408,7 +434,7 @@ void BgUnitGrid::applyPackedTileWriter81_(
                     0u);
 
                 {
-                    u16& cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
+                    decomp::Be16 cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
                     cursor_col = static_cast<u16>(cursor_col - 1u);
                 }
 
@@ -588,7 +614,7 @@ void BgUnitGrid::applyPackedTileWriter82_(
                     0u);
 
                 {
-                    u16& cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
+                    decomp::Be16 cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
                     cursor_col = static_cast<u16>(cursor_col + 1u);
                 }
 
@@ -749,7 +775,7 @@ void BgUnitGrid::applyPackedTileWriter83_(
                     0u);
 
                 {
-                    u16& cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
+                    decomp::Be16 cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
                     cursor_col = static_cast<u16>(cursor_col - 1u);
                 }
 
@@ -1086,7 +1112,7 @@ void BgUnitGrid::applyPackedTileWriter91_(
                     0u);
 
                 {
-                    u16& cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
+                    decomp::Be16 cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
                     cursor_col = static_cast<u16>(cursor_col - 1u);
                 }
 
@@ -1199,7 +1225,7 @@ void BgUnitGrid::applyPackedTileWriter92_(
                 0u);
 
             {
-                u16& cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
+                decomp::Be16 cursor_col = applyCtxHalf(apply_ctx, kApplyCursorCol);
                 cursor_col = static_cast<u16>(cursor_col - 1u);
             }
 

@@ -1,5 +1,7 @@
 #include <map/BgUnitTableMgr.h>
 
+extern "C" uint16_t vm_ld16(uint32_t ea);
+
 // Address: 0x0268E8E0
 u16 BgUnitTableMgr::loadLayerBlockGroupSlotHalf_(
     u32 layer, u32 block_group, u32 slot_index) const
@@ -38,5 +40,5 @@ u16 BgUnitTableMgr::loadFlatUnit_(u32 file, u32 index, u8 layer) const
         slot_ea += static_cast<u32>(layer) * 4u;
 
     const u32 mirror_ea = decomp::be32(slot_ea);
-    return decomp::be16(mirror_ea + index * 2u);
+    return vm_ld16(mirror_ea + index * 2u);
 }

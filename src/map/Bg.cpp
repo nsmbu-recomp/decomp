@@ -4,6 +4,7 @@
 #include <cstring>
 
 extern "C" uint8_t vm_ld8(uint32_t ea);
+extern "C" uint16_t vm_ld16(uint32_t ea);
 extern "C" uint32_t vm_ld32(uint32_t ea);
 extern "C" void vm_st8(uint32_t ea, uint8_t v);
 extern "C" void vm_st16(uint32_t ea, uint16_t v);
@@ -441,7 +442,7 @@ u16 Bg::encodeUnitCode_(u32 unit_index)
 // Address: 0x02695984
 u16 Bg::lookupRefreshUnitNibbleHalfword_(u32 x_nibble_key)
 {
-    return decomp::be16(kRefreshUnitNibbleTableEa + x_nibble_key * 2u);
+    return vm_ld16(kRefreshUnitNibbleTableEa + x_nibble_key * 2u);
 }
 
 // Address: 0x02685288
@@ -456,19 +457,15 @@ void Bg::fillRefreshUnitCellScratch_(
     const u32 course_info_ea = static_cast<u32>(decomp::be32(kCourseInfoInstanceEa));
     const u32 file = static_cast<u32>(vm_ld8(course_info_ea + 0x12u));
 
-    const u16 grid_halfword = decomp::call<u16>(
-        0x0268E99Cu,
-        mgr,
-        file,
-        static_cast<u32>(table_index),
-        static_cast<u32>(layer));
-    decomp::be16(reinterpret_cast<uintptr_t>(out_first)) = grid_halfword;
+    const u16 grid_halfword = reinterpret_cast<BgUnitTableMgr*>(mgr)->loadFlatUnit_(
+        file, static_cast<u32>(table_index), layer);
+    vm_st16(static_cast<u32>(reinterpret_cast<uintptr_t>(out_first)), grid_halfword);
 
     const u32 nibble_key = ppc_rlwinm(static_cast<u32>(x), 28u, 28u, 31u);
-    const u16 nibble_halfword = decomp::call<u16>(0x02695984u, nibble_key);
-    decomp::be16(reinterpret_cast<uintptr_t>(out_second)) = nibble_halfword;
+    const u16 nibble_halfword = lookupRefreshUnitNibbleHalfword_(nibble_key);
+    vm_st16(static_cast<u32>(reinterpret_cast<uintptr_t>(out_second)), nibble_halfword);
 
-    decomp::be16(reinterpret_cast<uintptr_t>(out_index)) = table_index;
+    vm_st16(static_cast<u32>(reinterpret_cast<uintptr_t>(out_index)), table_index);
 }
 
 // Address: 0x02685310
@@ -489,21 +486,32 @@ void Bg::refreshUnitCell_(u16 x, u16 y, u8 layer)
         reinterpret_cast<void*>(static_cast<uintptr_t>(out_first_ea)),
         reinterpret_cast<void*>(static_cast<uintptr_t>(out_second_ea)),
         reinterpret_cast<void*>(static_cast<uintptr_t>(out_index_ea)));
+    fillRefreshUnitCellScratch_(
+        x,
+        y,
+        layer,
+        reinterpret_cast<void*>(static_cast<uintptr_t>(out_first_ea)),
+        reinterpret_cast<void*>(static_cast<uintptr_t>(out_second_ea)),
+        reinterpret_cast<void*>(static_cast<uintptr_t>(out_index_ea)));
 
     const u16 combined =
-        static_cast<u16>(decomp::be16(out_first_ea) | decomp::be16(out_second_ea));
-    decomp::be16(out_first_ea) = combined;
+        static_cast<u16>(vm_ld16(out_first_ea) | vm_ld16(out_second_ea));
+    vm_st16(out_first_ea, combined);
 
     auto* const mgr = reinterpret_cast<BgUnitTableMgr*>(
         static_cast<uintptr_t>(decomp::be32(kBgUnitTableMgrEa)));
     const u32 course_info_ea = static_cast<u32>(decomp::be32(kCourseInfoInstanceEa));
     const u32 file = static_cast<u32>(vm_ld8(course_info_ea + 0x12u));
+    const u32 table_index = static_cast<u32>(vm_ld16(out_index_ea));
 
-    mgr->storeFlatUnit_(
+    decomp::call<void>(
+        0x0268E9D0u,
+        mgr,
         file,
-        static_cast<u32>(decomp::be16(out_index_ea)),
-        layer,
-        combined);
+        table_index,
+        static_cast<u32>(layer),
+        static_cast<u32>(combined));
+    mgr->storeFlatUnit_(file, table_index, layer, combined);
 }
 
 // Address: 0x02685378

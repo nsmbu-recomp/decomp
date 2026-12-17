@@ -13,7 +13,7 @@ struct BgUnitGrid
     // Address: 0x02695900
     static u16* getUnitPtr(void* grid, u16 x, u16 y, s32* block_idx = nullptr);
 
-private:
+    // Phase 2b helpers verified via tools/verify (mkunit invokes these bodies directly).
     // Optional `operator new` root (`0x2420`) and PPC `addic`-gated side news; tags file/layer on the grid root.
     // Address: 0x026952A4
     static void* setupCreateBuffers_(void* grid, u32 file, u32 layer);
@@ -159,6 +159,16 @@ private:
     // Address: 0x026977AC
     static void finishApplyStreamHeavy_(
         void* grid, void* apply_ctx, void* archive_image, u32 stream_pos);
+
+    // Light/stream opcode dispatch (`lead & 0x80` set); tailcalls finish helpers.
+    // Address: 0x026978EC
+    static void applyArchiveRecordStreamEntry_(
+        void* grid, void* apply_ctx, void* archive_image);
+
+    // Packed opcode dispatch (`lead & 0x80` clear); layer-slot setup + tile writers.
+    // Address: 0x02697B2C
+    static void applyArchiveRecordPackedEntry_(
+        void* grid, void* apply_ctx, void* archive_image);
 
     // Unit-stream opcodes for one archive index record → grid block keys and unit cells.
     // Address: 0x02697EDC

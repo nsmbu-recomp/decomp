@@ -12,11 +12,6 @@ public:
     // sInstance                                    Address: 0x101C30C0
     static ActorCreateMgr* sInstance;
 
-    /// Area-enter spawn path A from @c AreaTask (~`0x024B5D30` when the area-enter flag is set).
-    /// Resets spawn bookkeeping, then runs box/region walks (`0x02004EC4` and related) for the current file index.
-    // Address: 0x0200684C
-    void createForAreaEnter_();
-
     /// Walks @c CourseDataFile MapActor tables for the current area and spawns visible actors.
     // Address: 0x02007A5C
     void update_();
@@ -28,4 +23,8 @@ public:
         const MapActorData* entry,
         const ActorCreateInfo* create_info,
         const u32* parent_id_word);
+
+    /// Fills the @c 0x100-byte table at guest @c this+0x1360 with @c 0xFF and clears the dword at @c +0x2C.
+    // Address: 0x02004880
+    void resetAreaEnterPartitionTable_();
 };

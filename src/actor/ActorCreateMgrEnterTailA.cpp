@@ -17,6 +17,8 @@ constexpr u32 kGuestCourseDataFileFromIndex = 0x024BC2DCu;
 constexpr u32 kGuestBgGetUnitLayer1 = 0x02685078u;
 constexpr u32 kGuestBgSetUnitLayer4 = 0x02685378u;
 constexpr u32 kGuestCourseDataFileGetLocation = 0x0269A020u;
+constexpr u32 kGuestCourseDataGetFile = 0x0269A2DCu;
+constexpr u32 kBgInstanceEa = 0x101DAB94u;
 
 constexpr u32 kEmbeddedSpawnTableBytes = 0x960u;
 constexpr u32 kEmbeddedSpawnRecordBytes = 8u;
@@ -125,7 +127,8 @@ void ActorCreateMgr::spawnAreaEnterCourseTaskTailA_()
         kGuestCourseDataFileFromIndex, course_data, static_cast<u32>(file_index)));
     u8* const table_end = table_base + kEmbeddedSpawnTableBytes;
 
-    Bg* const bg = Bg::instance();
+    Bg* const bg = reinterpret_cast<Bg*>(
+        static_cast<uintptr_t>(decomp::be32(kBgInstanceEa)));
     const f32 margin_lo = static_cast<f32>(vm_ldf32(kEnterTailMarginLoEa));
     const f32 margin_hi = static_cast<f32>(vm_ldf32(kEnterTailMarginHiEa));
 
@@ -150,8 +153,8 @@ void ActorCreateMgr::spawnAreaEnterCourseTaskTailA_()
                 if (*part_ptr == 0xFFu)
                     break;
 
-                CourseDataFile* const course_file =
-                    course_data->getFile(static_cast<s32>(match_file));
+                CourseDataFile* const course_file = decomp::call<CourseDataFile*>(
+                    kGuestCourseDataGetFile, course_data, static_cast<u32>(match_file));
                 const u8 loc_id = *part_ptr;
 
                 sead::BoundBox2f loc_scratch{};

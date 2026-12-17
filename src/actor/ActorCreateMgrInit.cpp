@@ -1,4 +1,4 @@
-#include <actor/ActorCreateMgrInit.h>
+#include <actor/ActorCreateMgr.h>
 
 #include <basis/seadTypes.h>
 

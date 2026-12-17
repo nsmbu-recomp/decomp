@@ -1,6 +1,6 @@
 #include <actor/ActorCreateMgrRegionA.h>
 
-#include <actor/ActorCreateMgr.h>
+#include <actor/ActorBase.h>
 #include <actor/Profile.h>
 #include <game_info/CourseInfo.h>
 #include <map/CourseData.h>
@@ -17,6 +17,9 @@ constexpr u32 kMidDeferCountOff = 0x20u;
 constexpr u32 kBiasAf0Ea = 0x10000AF0u;
 constexpr u32 kBiasB10Ea = 0x10000B10u;
 constexpr u32 kAreaOverlapDeltaEa = 0x10000B00u;
+constexpr u32 kSpawnFromMapActorData = 0x02004C84u;
+constexpr u32 kCourseDataGetFile = 0x0269A2DCu;
+constexpr u32 kFindAreaIdForOverlappingBox = 0x02699D88u;
 
 f64 ghsPackedU32ToF64(u32 value)
 {
@@ -107,8 +110,8 @@ void ActorCreateMgr::spawnDeferredWalkListMid_(MapActorWalkList* defer_list, u32
 
     if ((region_mode & 2u) != 0u) {
         const f32 overlap_delta = static_cast<f32>(vm_ldf32(kAreaOverlapDeltaEa));
-        CourseDataFile* const course_file =
-            CourseData::instance()->getFile(static_cast<s32>(file_index));
+        CourseDataFile* const course_file = decomp::call<CourseDataFile*>(
+            kCourseDataGetFile, CourseData::instance(), static_cast<s32>(file_index));
 
         while (slot_cursor != slot_end) {
             const MapActorWalkRecord* triple =
@@ -123,11 +126,14 @@ void ActorCreateMgr::spawnDeferredWalkListMid_(MapActorWalkList* defer_list, u32
             buildMapActorSpawnProbeBox(&probe, entry, create_info);
 
             u8 matched_area_id = 0u;
-            course_file->findAreaIdForOverlappingBox_(&matched_area_id, &probe, overlap_delta);
+            (void)decomp::call<bool>(
+                kFindAreaIdForOverlappingBox, course_file, &matched_area_id, &probe, overlap_delta);
 
             if (matched_area_id == area_id) {
                 const u32 zero_parent = 0u;
-                spawnFromMapActorData_(
+                (void)decomp::call<ActorBase*>(
+                    kSpawnFromMapActorData,
+                    this,
                     reinterpret_cast<u8*>(static_cast<uintptr_t>(triple->spawn_flag_ptr)),
                     entry,
                     create_info,
@@ -144,7 +150,9 @@ void ActorCreateMgr::spawnDeferredWalkListMid_(MapActorWalkList* defer_list, u32
         const MapActorWalkRecord* triple =
             reinterpret_cast<const MapActorWalkRecord*>(*slot_cursor);
 
-        spawnFromMapActorData_(
+        (void)decomp::call<ActorBase*>(
+            kSpawnFromMapActorData,
+            this,
             reinterpret_cast<u8*>(static_cast<uintptr_t>(triple->spawn_flag_ptr)),
             reinterpret_cast<const MapActorData*>(static_cast<uintptr_t>(triple->entry_ptr)),
             reinterpret_cast<const ActorCreateInfo*>(

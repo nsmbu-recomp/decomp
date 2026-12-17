@@ -1,7 +1,5 @@
 #pragma once
 
-#include <actor/ActorCreateMgr.h>
-
 /// Area-enter @c CourseTask player-mode-2 tail for path A (`0x02005B7C`).
 /// Sibling path-B player-mode-2 tail is `0x02006B28`; shared mode-3 tail is `0x02005978`.
 class ActorCreateMgr

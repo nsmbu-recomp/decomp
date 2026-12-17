@@ -1,6 +1,6 @@
 #include <actor/ActorCreateMgrWalk.h>
 
-#include <actor/ActorCreateMgr.h>
+#include <actor/ActorBase.h>
 #include <actor/MapActor.h>
 #include <actor/Profile.h>
 #include <game/CourseTask.h>
@@ -11,6 +11,7 @@
 
 #include <cstring>
 
+extern "C" uint32_t vm_ld32(uint32_t ea);
 extern "C" double vm_ldf32(uint32_t ea);
 extern "C" double vm_ldf64(uint32_t ea);
 
@@ -39,8 +40,13 @@ constexpr u32 kVisMarginB2CEa = 0x10000B2Cu;
 constexpr u32 kVisMarginB30Ea = 0x10000B30u;
 
 constexpr u32 kGuestTryDeferHighMapActorEa = 0x020048C8u;
+constexpr u32 kSpawnFromMapActorData = 0x02004C84u;
 constexpr u32 kGuestQueueScrollDeferredSpawnEa = 0x020048D8u;
 constexpr u32 kGuestWidenSpawnProbeEa = 0x02004924u;
+constexpr u32 kCourseDataGetFile = 0x0269A2DCu;
+constexpr u32 kFindAreaIdForOverlappingBox = 0x02699D88u;
+constexpr u32 kMapActorProfileIdTableEa = 0x101ECD8Cu;
+constexpr u32 kProfileGet = 0x02019774u;
 
 struct WalkVisibilityBox
 {
@@ -164,10 +170,7 @@ sead::BoundBox2f buildWalkAreaProbeBox(
     }
 
     sead::BoundBox2f probe;
-    probe.min.x = probe_min_x;
-    probe.min.y = probe_min_y;
-    probe.max.x = probe_max_x;
-    probe.max.y = probe_max_y;
+    probe.set(sead::Vector2f(probe_min_x, probe_min_y), sead::Vector2f(probe_max_x, probe_max_y));
     return probe;
 }
 
@@ -322,7 +325,9 @@ void ActorCreateMgr::walkMapActorsInBox_(
             continue;
         }
 
-        Profile* const profile_slot = Profile::get(MapActor::cProfileID[type_index]);
+        const s32 profile_key = static_cast<s32>(
+            vm_ld32(kMapActorProfileIdTableEa + static_cast<u32>(type_index) * 4u));
+        Profile* const profile_slot = decomp::call<Profile*>(kProfileGet, profile_key);
         const u32 profile_slot_ea =
             static_cast<u32>(reinterpret_cast<uintptr_t>(profile_slot));
         const u32 create_info_ea = decomp::be32(profile_slot_ea + 8u);
@@ -420,13 +425,17 @@ void ActorCreateMgr::walkMapActorsInBox_(
             const sead::BoundBox2f probe =
                 buildWalkAreaProbeBox(entry_cursor, create_info);
             if (course_file == nullptr) {
-                course_file =
-                    CourseData::instance()->getFile(static_cast<s32>(file_index));
+                course_file = decomp::call<CourseDataFile*>(
+                    kCourseDataGetFile, CourseData::instance(), static_cast<s32>(file_index));
             }
 
             u8 matched_area_id = 0u;
-            course_file->findAreaIdForOverlappingBox_(
-                &matched_area_id, &probe, overlap_delta);
+            (void)decomp::call<bool>(
+                kFindAreaIdForOverlappingBox,
+                course_file,
+                &matched_area_id,
+                &probe,
+                overlap_delta);
             spawn_candidate = (matched_area_id == area_id);
         }
 
@@ -472,7 +481,8 @@ void ActorCreateMgr::walkMapActorsInBox_(
 
         if (spawn_candidate) {
             const u32 zero_parent = 0u;
-            spawnFromMapActorData_(spawn_flag_ptr, entry_cursor, create_info, &zero_parent);
+            (void)decomp::call<ActorBase*>(
+                kSpawnFromMapActorData, this, spawn_flag_ptr, entry_cursor, create_info, &zero_parent);
         }
 
         --remaining;

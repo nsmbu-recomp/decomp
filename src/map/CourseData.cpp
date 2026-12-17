@@ -384,9 +384,9 @@ const AreaData* CourseDataFile::getAreaData(u8 id, sead::BoundBox2f* box) const
         {
             if (box != nullptr)
             {
-                getAreaBox_(
-                    box,
-                    *reinterpret_cast<const AreaData*>(static_cast<uintptr_t>(cursor_ea)),
+                decomp::call<void>(
+                    0x02699C54u, this, box,
+                    reinterpret_cast<const void*>(static_cast<uintptr_t>(cursor_ea)),
                     delta);
             }
             return reinterpret_cast<const AreaData*>(static_cast<uintptr_t>(cursor_ea));
@@ -422,26 +422,43 @@ void CourseDataFile::getAreaBox_(sead::BoundBox2f* p_box, const AreaData& area_d
 bool CourseDataFile::findAreaIdForOverlappingBox_(
     u8* out_area_id, const sead::BoundBox2f* probe, f32 delta) const
 {
-    const AreaData* area_table = getBlock<AreaData>(cBlock_AreaData);
-    const u32 entry_count = mBlockEntryNum[cBlock_AreaData];
+    const u32 frame_sp = decomp::guest_gpr(1) - 0x20u;
+    sead::BoundBox2f* const area_box = reinterpret_cast<sead::BoundBox2f*>(
+        static_cast<uintptr_t>(frame_sp + 8u));
+
+    const uintptr_t self_ea = reinterpret_cast<uintptr_t>(this);
+    const u32 entry_count =
+        guest_u32(self_ea + 0x7cu + static_cast<u32>(cBlock_AreaData) * 4u);
+    u32 cursor_ea =
+        guest_u32(self_ea + 4u + static_cast<u32>(cBlock_AreaData) * 4u);
 
     for (u32 index = 0; index < entry_count; ++index)
     {
-        const AreaData& entry = area_table[index];
-        sead::BoundBox2f area_box;
-        getAreaBox_(&area_box, entry, delta);
+        const void* const entry_ptr =
+            reinterpret_cast<const void*>(static_cast<uintptr_t>(cursor_ea));
+        decomp::call<void>(
+            0x02699C54u,
+            reinterpret_cast<const CourseDataFile*>(static_cast<uintptr_t>(decomp::guest_gpr(3))),
+            area_box,
+            entry_ptr,
+            delta);
+        getAreaBox_(
+            area_box,
+            *reinterpret_cast<const AreaData*>(entry_ptr),
+            delta);
 
-        if (area_box.min.x > probe->max.x)
-            continue;
-        if (probe->min.x > area_box.max.x)
-            continue;
-        if (area_box.min.y > probe->max.y)
-            continue;
-        if (probe->min.y > area_box.max.y)
-            continue;
+        const bool separated =
+            area_box->getMin().x > probe->getMax().x
+            || probe->getMin().x > area_box->getMax().x
+            || area_box->getMin().y > probe->getMax().y
+            || probe->getMin().y > area_box->getMax().y;
+        if (!separated)
+        {
+            *out_area_id = static_cast<u8>(vm_ld8(cursor_ea + 0xCu));
+            return true;
+        }
 
-        *out_area_id = entry.id;
-        return true;
+        cursor_ea += static_cast<u32>(sizeof(AreaData));
     }
 
     return false;

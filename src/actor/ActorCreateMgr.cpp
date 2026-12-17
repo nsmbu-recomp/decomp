@@ -1,8 +1,6 @@
 #include <actor/ActorCreateMgr.h>
 
-#include <actor/ActorCreateMgrInit.h>
 #include <actor/ActorCreateMgrPrePack.h>
-#include <actor/ActorCreateMgrWalk.h>
 #include <actor/ActorCreateParam.h>
 #include <actor/ActorMgr.h>
 #include <actor/MapActor.h>
@@ -20,34 +18,6 @@ namespace {
 constexpr u32 kMapActorSpawnIntToFloatBiasEa = 0x10000B10u;
 
 constexpr u32 kCourseTaskPlayerModeOff = 0x280u;
-constexpr u32 kCourseTaskPlayerAuxByteOff = 0x284u;
-
-constexpr u32 kMgrSpawnCounterBaseOff = 0x10u;
-constexpr u32 kMgrSpawnCounterEndOff = 0x28u;
-constexpr u32 kMgrSpawnFlagTableOff = 0x30u;
-constexpr u32 kMgrDeferredQueueHeadOff = 0x420u;
-constexpr u32 kMgrCachedSpawnIndexOff = 0x41Cu;
-constexpr u32 kMgrDeferredQueueRowBaseOff = 0x422u;
-constexpr u32 kMgrDeferredRowFlagBaseOff = 0xD82u;
-constexpr u32 kMgrPartitionWalkCounterOff = 0x1460u;
-
-constexpr u32 kSpawnFlagSlotCount = 1000u;
-constexpr u32 kDeferredQueueSlotCount = 0x12Cu;
-
-constexpr u32 kGuestWalkListInit = 0x29F1E88u;
-constexpr u32 kWalkMapActorsInBox = 0x02004EC4u;
-constexpr u32 kCourseContextSideEffect = 0x29A6650u;
-constexpr u32 kBgScrollMgrInstanceEa = 0x101E7C54u;
-constexpr u32 kTouchDrcMgrInstanceEa = 0x101E10C0u;
-constexpr u32 kTouchDrcPostEnterNotify = 0x2896A64u;
-
-constexpr u32 kCourseFileMapActorCursorGuestOff = 0x20u;
-constexpr u32 kCourseFileSpawnIndexGuestOff = 0x98u;
-
-constexpr u32 kAreaEnterWalkModeFirst = 3u;
-constexpr u32 kAreaEnterWalkModeSecond = 2u;
-constexpr u32 kAreaEnterRegionModeA = 2u;
-constexpr u32 kAreaEnterCourseTaskTailModeA = 2u;
 
 constexpr u32 kActorRttiInitGuardEa = 0x101E9CBCu;
 constexpr u32 kActorFindFuncStorageEa = 0x101E9CC0u;
@@ -66,121 +36,6 @@ f32 mapActorGridOffsetToWorldFloat(s32 grid_units)
 }  // namespace
 
 ActorCreateMgr* ActorCreateMgr::sInstance = nullptr;
-
-// Address: 0x0200684C
-void ActorCreateMgr::createForAreaEnter_()
-{
-    const u32 mgr_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(this));
-    u8* const spawn_flag_table = reinterpret_cast<u8*>(this) + kMgrSpawnFlagTableOff;
-
-    for (u32 slot = 0; slot < kSpawnFlagSlotCount; ++slot)
-        spawn_flag_table[slot] = 0u;
-    spawn_flag_table[0] = 0u;
-
-    decomp::be16(mgr_ea + kMgrDeferredQueueHeadOff) = 0u;
-
-    for (u32 off = kMgrSpawnCounterBaseOff; off <= kMgrSpawnCounterEndOff; off += 4u)
-        decomp::be32(mgr_ea + off) = 0u;
-
-    resetAreaEnterPartitionTable_();
-
-    MapActorWalkList defer_low{};
-    MapActorWalkList defer_mid{};
-    MapActorWalkList defer_high{};
-    MapActorWalkRecord scratch{};
-
-    decomp::call<void>(
-        kGuestWalkListInit,
-        reinterpret_cast<u8*>(&defer_low),
-        0x50u,
-        reinterpret_cast<u8*>(&defer_low) + 0xc);
-    decomp::call<void>(
-        kGuestWalkListInit,
-        reinterpret_cast<u8*>(&defer_high),
-        0x64u,
-        reinterpret_cast<u8*>(&defer_high) + 0xc);
-
-    u8* const deferred_rows = reinterpret_cast<u8*>(this) + kMgrDeferredQueueRowBaseOff;
-    u8* const deferred_row_flags = reinterpret_cast<u8*>(this) + kMgrDeferredRowFlagBaseOff;
-    for (u32 slot = 0; slot < kDeferredQueueSlotCount; ++slot) {
-        u8* const row = deferred_rows + slot * 8u;
-        row[0] = 0xFFu;
-        row[1] = 0u;
-        *reinterpret_cast<u16*>(row + 4u) = 0u;
-        deferred_row_flags[slot] = 0u;
-    }
-
-    decomp::be32(mgr_ea + kMgrPartitionWalkCounterOff) = 0u;
-
-    const u8 file_index = CourseInfo::instance()->getFileNo();
-
-    CourseDataFile* const course_file =
-        CourseData::instance()->getFile(static_cast<s32>(file_index));
-    const u32 course_file_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(course_file));
-    decomp::be32(mgr_ea + kMgrCachedSpawnIndexOff) =
-        decomp::be32(course_file_ea + kCourseFileSpawnIndexGuestOff);
-
-    MapActorData* const entry_cursor = reinterpret_cast<MapActorData*>(static_cast<uintptr_t>(
-        decomp::be32(course_file_ea + kCourseFileMapActorCursorGuestOff)));
-    u32 map_actor_remaining = decomp::be32(mgr_ea + kMgrCachedSpawnIndexOff);
-
-    decomp::call<void>(
-        kWalkMapActorsInBox,
-        this,
-        spawn_flag_table,
-        entry_cursor,
-        map_actor_remaining,
-        kAreaEnterWalkModeFirst,
-        &defer_low,
-        &defer_mid,
-        &defer_high,
-        &scratch);
-
-    const u32 scroll_mgr = decomp::be32(kBgScrollMgrInstanceEa);
-    decomp::call<void>(kCourseContextSideEffect, scroll_mgr);
-
-    decomp::call<void>(0x0200550Cu, this, &defer_low, kAreaEnterRegionModeA);
-    decomp::call<void>(0x02005734u, this, &defer_high, kAreaEnterRegionModeA);
-
-    CourseDataFile* const course_file_after_regions =
-        CourseData::instance()->getFile(static_cast<s32>(file_index));
-    const u32 course_file_after_regions_ea =
-        static_cast<u32>(reinterpret_cast<uintptr_t>(course_file_after_regions));
-    MapActorData* const entry_cursor_second = reinterpret_cast<MapActorData*>(static_cast<uintptr_t>(
-        decomp::be32(course_file_after_regions_ea + kCourseFileMapActorCursorGuestOff)));
-    map_actor_remaining = decomp::be32(mgr_ea + kMgrCachedSpawnIndexOff);
-
-    decomp::call<void>(
-        kWalkMapActorsInBox,
-        this,
-        spawn_flag_table,
-        entry_cursor_second,
-        map_actor_remaining,
-        kAreaEnterWalkModeSecond,
-        &defer_low,
-        &defer_mid,
-        &defer_high,
-        &scratch);
-
-    CourseTask* const course_task = CourseTask::instance();
-    const u32 course_task_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(course_task));
-    const u32 player_mode = decomp::be32(course_task_ea + kCourseTaskPlayerModeOff);
-    if (player_mode == 3u)
-        decomp::call<void>(0x02005978u, this, kAreaEnterCourseTaskTailModeA);
-    if (player_mode == 2u) {
-        const u8 aux =
-            *reinterpret_cast<const u8*>(static_cast<uintptr_t>(course_task_ea) +
-                                         kCourseTaskPlayerAuxByteOff);
-        if (aux != 0u) {
-            decomp::call<void>(0x02005B7Cu, this);
-            const u32 spawn_index = decomp::be32(mgr_ea + kMgrCachedSpawnIndexOff);
-            decomp::call<void>(0x0200613Cu, this, spawn_index);
-        }
-    }
-
-    const u32 touch_mgr = decomp::be32(kTouchDrcMgrInstanceEa);
-    decomp::call<void>(kTouchDrcPostEnterNotify, touch_mgr, 1u);
-}
 
 #if 0 // not a decomp slot until verified (gen.py skips #if 0)
 // Address: 0x02007A5C
@@ -326,9 +181,10 @@ ActorBase* ActorCreateMgr::spawnFromMapActorData_(
     if (actor != nullptr) {
         CourseTask* const course_task = CourseTask::instance();
         if (course_task != nullptr) {
-            const u32 course_task_ea = decomp::arg_u32(course_task);
+            const u32 course_task_ea =
+                static_cast<u32>(reinterpret_cast<uintptr_t>(course_task));
             if (decomp::be32(course_task_ea + kCourseTaskPlayerModeOff) == 3u) {
-                const u32 actor_ea = decomp::arg_u32(actor);
+                const u32 actor_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(actor));
                 if (*reinterpret_cast<const u8*>(static_cast<uintptr_t>(actor_ea) + 0x0Fu) == 0u) {
                     u32& rtti_init_guard =
                         *reinterpret_cast<u32*>(static_cast<uintptr_t>(kActorRttiInitGuardEa));

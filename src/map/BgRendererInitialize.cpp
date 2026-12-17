@@ -142,9 +142,9 @@ void write_float_block_7990(BgRenderer* self)
 
 u32 alloc_0x1a0_maybe_ctor()
 {
-    u32 p = decomp::call<u32>(kSub_029F1594, 0x1A0u);
+    u32 p = decomp::call<u32>(kSub_029F1594, 0x1A0u, 3u);
     if (p != 0u)
-        p = decomp::call<u32>(kSub_02A2587C, p);
+        p = decomp::call<u32>(kSub_02A2587C, p, 3u);
     return p;
 }
 
@@ -170,7 +170,8 @@ void heap_alloc_grid(BgRenderer* self, u32 heap)
 // Address: 0x0268F7F0
 void BgRenderer::initialize(u32 param)
 {
-    const u32 frame_sp = decomp::guest_gpr(1);
+    /* Retail prologue `stwu r1, -0x60(r1)` — stack locals live below the incoming SP. */
+    const u32 frame_sp = decomp::guest_gpr(1) - 0x60u;
     const u32 str_arg = frame_sp + 8u;
     g_st32(frame_sp + 0xCu, kSafeStringBaseEa);
     g_st32(str_arg, kShaderBgRendererEa);
@@ -244,17 +245,17 @@ void BgRenderer::initialize(u32 param)
     decomp::call<void>(kSub_02A26880, obj_ea(this, 0x64E4u), 1u, 0u);
     decomp::call<void>(kSub_02A26A80, obj_ea(this, 0x64E4u), 0u, obj_ea(this, 0x6310u), 0u);
     decomp::call<void>(kSub_02A26A80, obj_ea(this, 0x64E4u), 3u, obj_ea(this, 0x6310u), 1u);
-    decomp::call<void>(kSub_02A26B94, obj_ea(this, 0x64E4u));
+    decomp::call<void>(kSub_02A26B94, obj_ea(this, 0x64E4u), 3u);
 
     decomp::call<void>(kSub_02A26880, obj_ea(this, 0x682Cu), 1u, 0u);
     decomp::call<void>(kSub_02A26A80, obj_ea(this, 0x682Cu), 0u, obj_ea(this, 0x6658u), 0u);
     decomp::call<void>(kSub_02A26A80, obj_ea(this, 0x682Cu), 3u, obj_ea(this, 0x6658u), 1u);
-    decomp::call<void>(kSub_02A26B94, obj_ea(this, 0x682Cu));
+    decomp::call<void>(kSub_02A26B94, obj_ea(this, 0x682Cu), 3u);
 
     decomp::call<void>(kSub_02A26880, obj_ea(this, 0x7BC0u), 1u, 0u);
     decomp::call<void>(kSub_02A26A80, obj_ea(this, 0x7BC0u), 0u, obj_ea(this, 0x79ECu), 0u);
     decomp::call<void>(kSub_02A26A80, obj_ea(this, 0x7BC0u), 3u, obj_ea(this, 0x79ECu), 1u);
-    decomp::call<void>(kSub_02A26B94, obj_ea(this, 0x7BC0u));
+    decomp::call<void>(kSub_02A26B94, obj_ea(this, 0x7BC0u), 3u);
 
     g_st32(obj_ea(this, 0x65F0u), alloc_0x1a0_maybe_ctor());
     g_st32(obj_ea(this, 0x798Cu), alloc_0x1a0_maybe_ctor());

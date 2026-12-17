@@ -82,8 +82,11 @@ void ActorCreateMgr::spawnAreaEnterCourseTaskTail_(u32 enter_mode)
     u8* cursor = course_file;
     while (cursor < first_table_end) {
         const u8 record_file = cursor[0];
-        if (record_file == kRecordUnusedMarker ||
-            record_file != match_file || cursor[1] != match_area) {
+        if (record_file == kRecordUnusedMarker) {
+            cursor += kRecordStride8;
+            continue;
+        }
+        if (record_file != match_file || cursor[1] != match_area) {
             const u32 first_counter =
                 decomp::be32(touch_mgr_ea + kTouchCounterFirstTableOff);
             decomp::be32(touch_mgr_ea + kTouchCounterFirstTableOff) = first_counter + 1u;
@@ -134,8 +137,11 @@ void ActorCreateMgr::spawnAreaEnterCourseTaskTail_(u32 enter_mode)
     cursor = second_table_base;
     while (cursor < second_table_end) {
         const u8 record_file = cursor[0];
-        if (record_file == kRecordUnusedMarker ||
-            record_file != match_file || cursor[1] != match_area) {
+        if (record_file == kRecordUnusedMarker) {
+            cursor += kRecordStride12;
+            continue;
+        }
+        if (record_file != match_file || cursor[1] != match_area) {
             const u32 second_counter =
                 decomp::be32(touch_mgr_ea + kTouchCounterSecondTableOff);
             decomp::be32(touch_mgr_ea + kTouchCounterSecondTableOff) = second_counter + 1u;

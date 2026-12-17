@@ -1,6 +1,6 @@
 #include <actor/ActorCreateMgrRegionB.h>
 
-#include <actor/ActorCreateMgr.h>
+#include <actor/ActorBase.h>
 #include <actor/Profile.h>
 #include <game_info/CourseInfo.h>
 #include <map/CourseData.h>
@@ -14,6 +14,9 @@ namespace {
 constexpr u32 kHalfwordWorldBiasEa = 0x10000AF0u;
 constexpr u32 kSpawnRangeWordBiasEa = 0x10000B10u;
 constexpr u32 kAreaOverlapProbeDeltaEa = 0x10000B00u;
+constexpr u32 kSpawnFromMapActorData = 0x02004C84u;
+constexpr u32 kCourseDataGetFile = 0x0269A2DCu;
+constexpr u32 kFindAreaIdForOverlappingBox = 0x02699D88u;
 
 f32 biasedHalfwordToWorldFloat(u16 raw)
 {
@@ -79,10 +82,7 @@ sead::BoundBox2f buildDeferredSpawnProbeBox(
     }
 
     sead::BoundBox2f probe;
-    probe.min.x = probe_min_x;
-    probe.min.y = probe_min_y;
-    probe.max.x = probe_max_x;
-    probe.max.y = probe_max_y;
+    probe.set(sead::Vector2f(probe_min_x, probe_min_y), sead::Vector2f(probe_max_x, probe_max_y));
     return probe;
 }
 
@@ -108,9 +108,8 @@ void ActorCreateMgr::spawnDeferredWalkListHigh_(MapActorWalkList* defer_list_hig
     if (slot_cursor == slot_end)
         return;
 
-    CourseInfo* const course_info = CourseInfo::sInstance;
-    const u8 file_index = course_info->getFileNo();
-    const u8 area_id = static_cast<u8>(course_info->getAreaNo());
+    const u8 file_index = CourseInfo::instance()->getFileNo();
+    const u8 area_id = static_cast<u8>(CourseInfo::instance()->getAreaNo());
 
     const f32 area_overlap_delta = static_cast<f32>(vm_ldf64(kAreaOverlapProbeDeltaEa));
 
@@ -127,17 +126,24 @@ void ActorCreateMgr::spawnDeferredWalkListHigh_(MapActorWalkList* defer_list_hig
             const sead::BoundBox2f probe_box =
                 buildDeferredSpawnProbeBox(entry, create_info);
 
-            CourseDataFile* const course_file = CourseData::sInstance->getFile(file_index);
+            CourseDataFile* const course_file = decomp::call<CourseDataFile*>(
+                kCourseDataGetFile, CourseData::instance(), static_cast<s32>(file_index));
             u8 matched_area_id = 0u;
-            course_file->findAreaIdForOverlappingBox_(
-                &matched_area_id, &probe_box, area_overlap_delta);
+            (void)decomp::call<bool>(
+                kFindAreaIdForOverlappingBox,
+                course_file,
+                &matched_area_id,
+                &probe_box,
+                area_overlap_delta);
             if (matched_area_id != area_id) {
                 ++slot_cursor;
                 continue;
             }
 
             u32 parent_id_word = 0u;
-            spawnFromMapActorData_(
+            (void)decomp::call<ActorBase*>(
+                kSpawnFromMapActorData,
+                this,
                 guestPtr<u8>(triple->spawn_flag_ptr),
                 entry,
                 create_info,
@@ -153,7 +159,9 @@ void ActorCreateMgr::spawnDeferredWalkListHigh_(MapActorWalkList* defer_list_hig
             guestPtr<const MapActorWalkRecord>(*slot_cursor);
 
         u32 parent_id_word = 0u;
-        spawnFromMapActorData_(
+        (void)decomp::call<ActorBase*>(
+            kSpawnFromMapActorData,
+            this,
             guestPtr<u8>(triple->spawn_flag_ptr),
             guestPtr<const MapActorData>(triple->entry_ptr),
             guestPtr<const ActorCreateInfo>(triple->profile_object_ptr),
