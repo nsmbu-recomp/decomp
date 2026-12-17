@@ -106,6 +106,22 @@ public:
         return getUnitTypeInfo(u16(x), u16(-y), layer);
     }
 
+    // Address: 0x0268ED74
+    static u32 remapUnitProbe_(u32 cell_value, u32 out_index_ea);
+
+    // Address: 0x02685288
+    void fillRefreshUnitCellScratch_(
+        u16 x, u16 y, u8 layer, void* out_first, void* out_second, void* out_index);
+
+    // Address: 0x02685310
+    void refreshUnitCell_(u16 x, u16 y, u8 layer);
+
+    // Address: 0x026953B0
+    static u16 encodeUnitCode_(u32 unit_index);
+
+    // Address: 0x02695984
+    static u16 lookupRefreshUnitNibbleHalfword_(u32 x_nibble_key);
+
     // Address: 0x02685378
     void setUnit(u16 x, u16 y, u32 file, u8 layer, u16 unit);
     // Address: 0x026854A8
