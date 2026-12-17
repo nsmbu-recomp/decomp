@@ -198,6 +198,7 @@ void* ResMgr::getFileFromArchiveResImpl_(sead::ArchiveRes* archive, const sead::
     return data;
 }
 
+// Address: 0x029D3D48
 bool ResMgr::unload(const sead::SafeString& key)
 {
     ResHolder** holder = mResHolderTreeMap.find(key);
@@ -209,6 +210,7 @@ bool ResMgr::unload(const sead::SafeString& key)
     return true;
 }
 
+// Address: 0x029D3FE4
 void ResMgr::remove(const sead::SafeString& key)
 {
     if (mResHolderTreeMap.contains(key))

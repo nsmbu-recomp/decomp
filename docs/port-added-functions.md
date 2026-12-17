@@ -199,6 +199,10 @@ Sources: `include/map/Bg.h`, `include/map/BgUnitTableMgr.h`, `include/map/BgUnit
 | `resetMainGameRunState` | `0x029CF2D0` | Decompiled |
 | `copySaveRecordIntoMainGame` | `0x029CF590` | Decompiled |
 | `ResMgr::loadCourseResPack` | `0x029D3150` | Decompiled |
+| `ResMgr::CourseArchiveResHolder::CourseArchiveResHolder` | `0x029D30EC` | Decompiled |
+| `ResMgr::CourseArchiveResHolder::~CourseArchiveResHolder` | `0x029D414C` | Declared |
+| `ResMgr::unload` | `0x029D3D48` | Decompiled |
+| `ResMgr::remove` | `0x029D3FE4` | Decompiled |
 | `SaveMgr::writeDefaultPlayerCharacterTables` | `0x029D7200` | Decompiled |
 | `SaveMgr::sanitizeRecord` | `0x029D727C` | Decompiled |
 | `SaveMgr::applySaveFile` | `0x029D7648` | Decompiled |

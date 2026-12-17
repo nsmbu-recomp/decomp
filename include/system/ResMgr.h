@@ -45,6 +45,8 @@ protected:
     public:
         CourseArchiveResHolder(sead::ArchiveRes* archive);
 
+        // Address: 0x029D414C
+        // Clears ResMgr::mCourseArchiveRes at instance+0x10 (same slot as loadCourseResPack).
         ~CourseArchiveResHolder() override
         {
             ResMgr::instance()->mCourseArchiveRes = nullptr;
@@ -87,10 +89,12 @@ public:
     void* getFileFromArchiveRes(const sead::SafeString& key, const sead::SafeString& filename, u32* length = nullptr) const;
     void* getFileFromArchiveRes(sead::ArchiveRes* archive, const sead::SafeString& filename, u32* length = nullptr) const;
 
+    // Address: 0x029D3D48
     bool unload(const sead::SafeString& key);
 
 public:
     void add(const sead::SafeString& key, sead::ArchiveRes* archive, sead::Heap* heap);
+    // Address: 0x029D3FE4
     void remove(const sead::SafeString& key);
 
 protected:

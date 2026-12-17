@@ -70,6 +70,10 @@ public:
     // Address: 0x020096B0
     void destroyAdditionalHeap(sead::Heap** heap);
 
+    /// Delete all cached actors except live players, mounted Yoshi, guarded ChibiYoshi, and Yoshi-eaten items.
+    /// Forces immediate teardown via @c doDeleteActors_(true); leaves the singleton and unit heaps intact
+    /// (do not call @c initialize again). Retail calls this from @c AreaTask vtbl slot exit @c 0x024B7F14
+    /// (with particle / CoinOrigin teardown); the method itself does not destroy CourseTask/AreaTask.
     // Address: 0x020098A8
     void destroy();
 

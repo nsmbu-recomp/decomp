@@ -18,6 +18,25 @@ Also refresh [docs/progress.md](docs/progress.md) on the same change.
 
 ## 2026-12-17
 
+### Sketched
+
+- **ActorMgr::destroy** (`0x020098A8`).
+  Soft-reload notes on the existing upstream body: player/Yoshi/item-preserving delete-all via `RequestDeleteNotPlayerYoshiItem`, create-list drain, then `doDeleteActors_(true)`.
+  Singleton and unit heaps stay, so do not re-run `initialize`.
+  Sole retail BL is from `AreaTask` exit virtual `0x024B7F14` (with `PtclMgr::exitScene` and `CoinOrigin::removeDrawMethod`).
+  Lighter than `~ActorMgr` or full AreaTask exit; no separate MapActor-only delete symbol.
+  Area-enter respawn is `createForAreaEnter_` / `B_` from AreaTask prepare `0x024B5D30`, not from `setLoopType` (`0x024B5B20`).
+  `include/actor/ActorMgr.h`, `src/actor/ActorMgr.cpp`.
+
+### Declared
+
+- **ResMgr::unload** (`0x029D3D48`), **ResMgr::remove** (`0x029D3FE4`), **CourseArchiveResHolder::~CourseArchiveResHolder** (`0x029D414C`).
+  USA 1.3.0 EAs annotated on existing unload/remove bodies and the inline holder dtor (clears `ResMgr` course-archive slot at instance `+0x10`).
+  Lookup only; no new bodies.
+  Heap free twin of alloc `0x29F18DC` is `0x029F1748` (`void free(void*)`, find-contain-heap then vtable free).
+  `clearTables_` (`0x0268E16C`) does not free prior `+0x3B0` mirrors before realloc.
+  `include/system/ResMgr.h`, `src/system/ResMgr.cpp`.
+
 ### Decompiled
 
 - **ActorCreateMgr::spawnAreaEnterCourseTaskTailA_** (`0x02005B7C`). Path-A area-enter tail when `CourseTask` player mode `+0x280` is `2`: guest `0x0200595C` file index and `0x024BC2DC` on `0x101D15E0`; walks embedded 8-byte spawn rows `[0, 0x960)` with `CourseInfo` bytes `+0x12` / `+0x14` match, optional `+0x1360` partition / `0x0269A020` overlap, then guest `0x02685078` / `0x02685378` vs deferred `+0x422` queue at halfword `+0x420` (cap `0x12C`). Sibling path B `0x02006B28`. `src/actor/ActorCreateMgrEnterTailA.cpp`. **Verify deferred** (Phase 2b).

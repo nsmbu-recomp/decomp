@@ -293,6 +293,7 @@ void RequestDeleteNotPlayerYoshiItem(ActorBase* p_actor, u32)
 
 }
 
+// Address: 0x020098A8
 void ActorMgr::destroy()
 {
     mActorPtrCache.forEach(RequestDeleteNotPlayerYoshiItem, 0);

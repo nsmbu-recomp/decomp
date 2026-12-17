@@ -22,11 +22,11 @@ Recount from [port-added-functions.md](port-added-functions.md) when that list c
 | AreaTask | 7 | 0 |
 | ActorCreateMgr | 12 | 4 |
 | Bg (map) | 39 | 0 |
-| Scene / MainGame / SaveMgr / ResMgr | 13 | 0 |
+| Scene / MainGame / SaveMgr / ResMgr | 16 | 1 |
 | Boss demo (FinalKoopa path) | 5 | 12 |
 | PlayerPosTable / PlayerMgr helpers | 0 | 8 |
 | State dispatch (layout notes) | 0 | 3 (documented) |
-| **Total (excl. state notes)** | **113** | **25** |
+| **Total (excl. state notes)** | **116** | **26** |
 
 ## Focus
 
@@ -44,6 +44,17 @@ FieldGame checkpoint and coin helpers are already decompiled.
 
 ## Recently landed
 
+- `ActorMgr::destroy` (`0x020098A8`) sketched (upstream body kept).
+  Soft-reload teardown keeps players/mounted Yoshi.
+  Sole retail caller is `AreaTask` exit `0x024B7F14`.
+  Do not re-`initialize`.
+  Pair with `createForAreaEnter_` / `B_` after `loadRecordCourseFiles` (`setLoopType` alone does not spawn).
+  `include/actor/ActorMgr.h`, `src/actor/ActorMgr.cpp`.
+- `ResMgr::unload` (`0x029D3D48`) / `remove` (`0x029D3FE4`) / `CourseArchiveResHolder` dtor (`0x029D414C`) EAs annotated (lookup only).
+  Course-archive clear is holder dtor → `ResMgr::sInstance` `+0x10`.
+  Free twin of heap alloc `0x29F18DC` is `0x029F1748`.
+  `clearTables_` does not free old `+0x3B0` slots.
+  Mid-session `initialize` would leak 12×64KB.
 - `ActorCreateMgr::update_` (`0x02007A5C`) decompiled: per-frame MapActor table walk, scroll visibility / screen-cull spawn paths, `spawnFromMapActorData_`, guest tails `0x02007204` / `0x0200724C` / `0x02007294` / `0x02007350`. **Next:** verify harness, name frame-suppressor helpers. Verify **deferred** (Phase 2b). `src/actor/ActorCreateMgrUpdate.cpp`.
 - `ActorCreateMgr::createForAreaEnter_` (`0x0200684C`) decompiled: area-enter path A — full spawn-state reset, deferred queue seed at `+0x422` / `+0xD82`, dual `decomp::call` `0x02004EC4` (modes `3`/`2`, second pass reloads `getFile` guest cursor `+0x20`), region flushes `0x0200550C` / `0x02005734` (mode `2`), sketched `CourseTask` tails via `decomp::call`. **Next:** verify harness. Verify **deferred** (Phase 2b). `src/actor/ActorCreateMgr.cpp`.
 - `ActorCreateMgr::createForAreaEnterB_` (`0x02006F18`) decompiled: area-enter path B — `ActorStatus` byte `+0x14` gate, dual-pass 6-bit spawn-flag mask (slot `0` loop), `resetAreaEnterPartitionTable_`, dual `walkMapActorsInBox_` via `decomp::call` (walk modes `5`/`4`), region flushes mode `4`, `CourseTask` tails via `decomp::call` with reload after mode `3`. **Next:** verify harness. Verify **deferred** (Phase 2b). `src/actor/ActorCreateMgrEnterB.cpp`.
