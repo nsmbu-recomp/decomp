@@ -56,6 +56,7 @@ Boot column still unchecked for non-drop sources.
 | `02029B9C` | `sub_02029B9C` | `src/scene/Scene_sub_02029B9C.cpp` | no | ok | unchecked |  |
 | `024B5254` | `AreaTask::~AreaTask` | `src/game/AreaTask.cpp` | yes | blocked | n/a | mkunit deleting dtor jumps guest vptr |
 | `024B5398` | `AreaTask::AreaTask` | `src/game/AreaTask.cpp` | yes | blocked | n/a | Nested memset / base-task mem vs mocks |
+| `024B5B20` | `AreaTask::setLoopType` | `src/game/AreaTask.cpp` | no | ok | unchecked | CourseInfo/CourseData pins in harness |
 | `024BAC50` | `sub_024BAC50` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
 | `024BAD4C` | `FieldGameData::clearCheckPoint` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
 | `024BADCC` | `FieldGameData::getCheckPointIndexIfMatches` | `src/game/FieldGame.cpp` | no | ok | unchecked |  |
