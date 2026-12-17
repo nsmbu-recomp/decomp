@@ -5,6 +5,11 @@
 #include <layer/aglRenderInfo.h>
 #include <math/seadBoundBox.h>
 
+struct MapActorData;
+
+// Address: 0x024B6320
+const MapActorData* findMapActorAreaHook_1E6ForCurrentArea();
+
 // vtbl Address: 0x100B6984
 class AreaTask : public sead::CalculateTask
 {
@@ -26,6 +31,9 @@ public:
     u32 getLoopType() const { return mLoopType; }
     // Address: 0x024B5B20
     void setLoopType();
+
+    // Address: 0x024B5B84
+    void setupMapActorAreaHook_1E6();
 
     // Address: 0x024B814C
     void setCourseOut();

@@ -314,8 +314,8 @@ void invoke_archive(void* archive)
 
 void register_file_name(u32 name_ea)
 {
-    GuestName name{name_ea, static_cast<u32>(kArchiveTagEa)};
-    decomp::call<void>(0x024BD4F8u, &name);
+    GuestArchiveName name{name_ea, static_cast<u32>(kArchiveTagEa)};
+    registerCourseArchiveFile(&name);
 }
 
 // High byte of the packed return. The callee stores its result byte at the

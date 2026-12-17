@@ -1,6 +1,8 @@
 #include <game/AreaTask.h>
 
 #include <container/seadTreeNode.h>
+#include <game_info/CourseInfo.h>
+#include <map/CourseData.h>
 #include <prim/seadSafeString.h>
 
 namespace {
@@ -98,6 +100,9 @@ constexpr u32 kFloatBd4Ea = 0x100B6880u;
 constexpr u32 kFloatBc0_0Ea = 0x100B6870u;
 constexpr u32 kFloatBc0_4Ea = 0x100B6874u;
 constexpr u32 kSysControllerFillEa = 0x02514150u;
+constexpr u32 kCourseInfoInstanceEa = 0x101D18ECu;
+constexpr u32 kCourseDataInstanceEa = 0x101DB048u;
+constexpr u32 kCourseDataGetFile = 0x0269A2DCu;
 
 inline u32 guest_ea(uintptr_t ptr) { return static_cast<u32>(ptr); }
 
@@ -113,6 +118,10 @@ inline void g_st16(u32 ea, u16 value)
 }
 
 inline void g_st32(u32 ea, u32 value) { decomp::be32(ea) = value; }
+
+inline u32 g_ld32(u32 ea) { return decomp::be32(ea); }
+
+inline f32 g_ldf32(u32 ea) { return decomp::bef32(ea); }
 
 inline bool addic_addr_is_zero(uintptr_t base, u32 offset)
 {
@@ -367,4 +376,64 @@ AreaTask::~AreaTask()
 
     if ((destroy_storage & 1u) != 0u)
         decomp::call<void>(kOperatorDelete, reinterpret_cast<void*>(self));
+}
+
+// Address: 0x024B5B20
+void AreaTask::setLoopType()
+{
+    const uintptr_t info_ea =
+        static_cast<uintptr_t>(decomp::be32(kCourseInfoInstanceEa));
+    const s32 file_index =
+        static_cast<s32>(*reinterpret_cast<const u8*>(info_ea + 0x12u));
+
+    CourseData* const course_data = reinterpret_cast<CourseData*>(
+        static_cast<uintptr_t>(decomp::be32(kCourseDataInstanceEa)));
+    CourseDataFile* const file =
+        decomp::call<CourseDataFile*>(kCourseDataGetFile, course_data, file_index);
+
+    const uintptr_t self = reinterpret_cast<uintptr_t>(this);
+    g_st32(static_cast<u32>(self + 0x72Cu), 0u);
+
+    const u32 options_ea = decomp::be32(reinterpret_cast<uintptr_t>(file) + 8u);
+    const u16 loop = decomp::be16(options_ea + 8u);
+    if ((loop & 1u) != 0u)
+        g_st32(static_cast<u32>(self + 0x72Cu), 1u);
+}
+
+// Address: 0x024B814C
+void AreaTask::setCourseOut()
+{
+    const uintptr_t self = reinterpret_cast<uintptr_t>(this);
+    g_st8(self + 0x74Du, 1u);
+}
+
+// Address: 0x024B8034
+f32 AreaTask::getLoopPosX(f32 x)
+{
+    const u32 self = static_cast<u32>(reinterpret_cast<uintptr_t>(this));
+    if (g_ld32(self + 0x72Cu) == 0u)
+        return x;
+
+    const f32 min_x = g_ldf32(self + 0x71Cu);
+    const f32 max_x = g_ldf32(self + 0x724u);
+    const f32 span = max_x - min_x;
+
+    f32 pos = x;
+    if (pos < min_x)
+    {
+        while (pos < min_x)
+            pos += span;
+    }
+
+    while (pos >= max_x)
+    {
+        pos -= span;
+        if (pos < min_x)
+        {
+            while (pos < min_x)
+                pos += span;
+        }
+    }
+
+    return pos;
 }
