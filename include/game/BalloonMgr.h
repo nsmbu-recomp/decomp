@@ -42,6 +42,13 @@ public:
     // Address: 0x024B953C
     void createRevivalBallon(const sead::Vector3f& pos, s32 type, s32 player_no);
 
+    // Area-enter reset. Clears the unnamed words and flag bytes, sets
+    // mIsActive, and invalidates the five balloon item IDs.
+    // AreaTask::prepare calls this on the singleton at 0x101D159C when
+    // the area is not a fresh enter. Makes no nested calls.
+    // Address: 0x024B8EE4
+    void sub_024B8EE4();
+
 protected:
     u32     _10;
     u32     _14;

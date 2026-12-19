@@ -46,4 +46,14 @@ public:
 
     // Address: 0x026CBD10
     void spawnCoinSpringFunsui(const sead::Vector3f& pos, s32 player_no, s32 coin_count, s32 angle_type, Actor* eat_die_actor);
+
+    // Zeros the two spawn-count words at the end of the manager.
+    // AreaTask::prepare calls this on the singleton on fresh enter and re-enter.
+    // Address: 0x026CA4F8
+    void sub_026CA4F8();
+
+    // Zeros the live fields on each of the 256 coin slots at +0x10.
+    // The constructor and AreaTask::prepare (area re-enter) call this on the singleton.
+    // Address: 0x026CA2C0
+    void sub_026CA2C0();
 };

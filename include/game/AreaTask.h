@@ -59,6 +59,18 @@ public:
     // Address: 0x024B8034
     f32 getLoopPosX(f32 x);
 
+    // Area-enter prepare: bind CourseInfo, create area managers, spawn MapActors, and mark prepare done.
+    // Address: 0x024B5D30
+    void prepare();
+
+    // Per-frame area calculate: pause and course-out checks, then manager ticks including ActorCreateMgr::update_.
+    // Address: 0x024B6E68
+    void calc() override;
+
+    // Area-exit teardown: drop particles, players, actors, coin and texture draw, event requests, and 3D/FinalKoopa render-mgr flags.
+    // Address: 0x024B7F14
+    void exit() override;
+
 private:
     u8                      _c8;
     bool                    mIsPrepareDone;

@@ -26,6 +26,11 @@ class TexturePatternAnimation;
 
 class DistantViewMgr
 {
+    // Returns the DistantViewMgr singleton, constructing it on first use from heap.
+    // Live guest slots: sInstance 0x101CD394 and
+    // SingletonDisposer_::sStaticDisposer 0x101CD398. A null slot allocates
+    // 0x1460 bytes, constructs the disposer (vtable 0x10058464), then runs
+    // DistantViewMgr::DistantViewMgr at 0x022A72E8. AreaTask::prepare calls this.
     // createInstance()                             Address: 0x022A76E0
     // deleteInstance()                             Address: Deleted
     // sInstance                                    Address: 0x101CD394

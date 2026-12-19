@@ -267,6 +267,7 @@ public:
     };
 
 public:
+    // Address: 0x026994FC
     CourseDataFile();
 
     // Address: 0x02699AD4
@@ -274,6 +275,19 @@ public:
 
     // Address: 0x0269972C
     void parse(const void* image);
+
+    // Walks MapActorLoadRes entries and calls sub_02699634 on each one.
+    // Address: 0x02699660
+    void sub_02699660();
+
+    // Remaps MapActor type 0x1A7 to 0x29E and type 0x22D to 0x2B1 on one entry.
+    // Address: 0x026996B0
+    void sub_026996B0(MapActorData* actor);
+
+    // Walks MapActor entries and calls sub_026996B0 on each one.
+    // Returns when the MapActor block is missing or the entry count is not positive.
+    // Address: 0x026996DC
+    void sub_026996DC();
 
     const void* getBlock(Block block) const 
     {
@@ -306,6 +320,10 @@ public:
 private:
     // Address: 0x02699C54
     void getAreaBox_(sead::BoundBox2f* box, const AreaData& area_data, f32 delta) const;
+    // Fills box from a Location's tile offset and size, padded by delta_x and delta_y, with Y flipped.
+    // Address: 0x02699F70
+    void getLocationBox_(
+        sead::BoundBox2f* box, const Location& location, f32 delta_x, f32 delta_y) const;
 
 private:
     u32                                         mIndex;
@@ -320,17 +338,29 @@ static_assert(sizeof(CourseDataFile) == 0x3B8);
 
 class CourseData
 {
-    // sInstance    Address: 0x101DB048
+    // sInstance                                    Address: 0x101DB048
+    // SingletonDisposer_::~SingletonDisposer_()    Address: 0x0269A304
+    // SingletonDisposer_::sStaticDisposer          Address: 0x101DB04C
+    // SingletonDisposer_::vtbl                     Address: 0x100E6048
     SEAD_SINGLETON_DISPOSER(CourseData)
 
 public:
+    // Constructs the CourseData object and default-constructs its four CourseDataFile slots.
+    // A null this allocates the 0xEF0 object first; a failed allocation returns without constructing.
     // Address: 0x0269A144
     CourseData();
+    // Deleting destructor thunk. A null this returns immediately.
+    // Frees the object when destroy-flag bit 0 is set. The complete
+    // destructor is empty because the four CourseDataFile slots have no
+    // destructors.
+    // Address: 0x0269A230
     ~CourseData();
 
     // Address: 0x0269A244
     void loadRecordCourseFiles();
 
+    // Returns the CourseDataFile slot for index, or null when that slot has no AreaData block.
+    // An unsigned index of 4 or greater uses slot 0.
     // Address: 0x0269A2DC
     CourseDataFile* getFile(s32 index);
 

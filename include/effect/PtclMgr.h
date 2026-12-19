@@ -17,6 +17,8 @@ class PtclSystem;
 namespace nw { namespace eft {
 
 struct  EmitterInstance;
+struct  PtclInstance;
+struct  PtclStripe;
 class   EmitterSet;
 class   Handle;
 
@@ -153,3 +155,56 @@ protected:
     friend class EffectObj;
 };
 static_assert(sizeof(PtclMgr) == 0x84C);
+
+// Kills every live emitter in one particle-system group, then clears that
+// group's emitter-set tail and head. Walks the group emitter list and calls
+// 0x02A8001C on each node. PtclMgr::cleanUp calls this once per effect group.
+// Address: 0x02A80158
+void sub_02A80158(sead::ptcl::PtclSystem* ptcl_system, u32 group);
+
+// Kills one live emitter: queues its particle list and child-particle list
+// for removal, decrements the emitter-set live count, unlinks the emitter
+// from its group list, and runs particle removal. sub_02A80158 calls this
+// on each emitter node.
+// Address: 0x02A8001C
+void sub_02A8001C(sead::ptcl::PtclSystem* ptcl_system, nw::eft::EmitterInstance* emitter);
+
+// Queues one particle on a particle system's per-core remove list: indexes
+// the list from the core argument, stores the particle pointer in the next
+// slot, increments that core's count, and clears the particle life word.
+// Kill-emitter 0x02A8001C calls this for each particle.
+// Address: 0x02A77A6C
+void sub_02A77A6C(sead::ptcl::PtclSystem* ptcl_system, nw::eft::PtclInstance* ptcl, u32 core);
+
+// Processes queued particle removals on a particle system. Walks the three
+// per-core remove lists, unlinks each particle from its emitter, runs the
+// particle-remove callback when one is set, frees any stripe, and clears the
+// lists. Kill-emitter 0x02A8001C calls this after it unlinks the emitter.
+// Address: 0x02A7771C
+void sub_02A7771C(sead::ptcl::PtclSystem* ptcl_system);
+
+// Unlinks one particle stripe from its particle-system group list. Clears
+// the stripe resource pointer, reads the stripe group index, and removes
+// the stripe from the head list at this+0x430. Particle-remove 0x02A7771C
+// calls this when a particle still owns a stripe.
+// Address: 0x02A776C4
+void sub_02A776C4(sead::ptcl::PtclSystem* ptcl_system, nw::eft::PtclStripe* stripe);
+
+// Returns the particle-remove callback for an emitter. When the override
+// pair at this+0x8A8 and this+0x8AC is not both -1, returns the table entry
+// at this+0x8F0 indexed by the word at +0x8AC. Otherwise reads the callback
+// id from emitter+0xE8 then +0x34, returns 0 when that id is -1, and
+// otherwise returns the same table entry. Particle-remove 0x02A7771C calls
+// this before it invokes the callback.
+// Address: 0x02A8046C
+u32 sub_02A8046C(sead::ptcl::PtclSystem* ptcl_system, nw::eft::EmitterInstance* emitter);
+
+// Copies zoom from this+0x10 into zoom_out, writes left from this+0x1C as
+// screen min X, and writes the remaining screen floats from width at
+// this+0x14, height at this+0x18, and bottom at this+0x20: min Y is bottom
+// minus height, max X is left plus width, and max Y is that min Y plus
+// height. Config manager write-zoom-screen 0x029AC3F0 selects a nested
+// pointer and branches here. BgScrollMgr::sub_029A63C0 reaches this
+// through that thunk.
+// Address: 0x029ABCE0
+void sub_029ABCE0(void* self, f32* zoom_out, f32* screen);

@@ -15,6 +15,7 @@ inline u32 guest_u32(uintptr_t ea)
 constexpr uintptr_t kBlockEntrySizeTable = 0x100E5FD0u;
 constexpr u32 kResMgrInstanceEa = 0x101E7D94u;
 constexpr u32 kFormatCourseBinPath = 0x100E600Cu;
+constexpr u32 kFormatCoursePackName = 0x100E6040u;
 constexpr u32 kEmptySafeStringEa = 0x100E5FB8u;
 constexpr u32 kFixedSafeStringFormat = 0x02A0F1E4u;
 constexpr u32 kGetFileFromCourseArchiveRes = 0x029D33ECu;
@@ -93,6 +94,119 @@ void CourseDataFile::loadCourseBin(s32 index)
     }
 }
 
+// Default-constructs one CourseDataFile slot.
+// A null this allocates the 0x3B8 object; a failed allocation returns without constructing.
+// Address: 0x026994FC
+CourseDataFile::CourseDataFile()
+{
+    uintptr_t obj = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    if (obj == 0)
+    {
+        obj = reinterpret_cast<uintptr_t>(decomp::call<void*>(0x029F1594u, 0x3B8u));
+        if (obj == 0)
+            return;
+    }
+
+    decomp::be32(obj) = 0;
+
+    if (static_cast<u32>(obj + 4u) == 0u)
+        decomp::call<void*>(0x029F1594u, 0x3Cu);
+    if (static_cast<u32>(obj + 0x40u) == 0u)
+        decomp::call<void*>(0x029F1594u, 0x3Cu);
+    if (static_cast<u32>(obj + 0x7Cu) == 0u)
+        decomp::call<void*>(0x029F1594u, 0x3Cu);
+    if (static_cast<u32>(obj + 0xB8u) == 0u)
+        decomp::call<void*>(0x029F1594u, 0x100u);
+    if (static_cast<u32>(obj + 0x1B8u) == 0u)
+        decomp::call<void*>(0x029F1594u, 0x100u);
+    if (static_cast<u32>(obj + 0x2B8u) == 0u)
+        decomp::call<void*>(0x029F1594u, 0x100u);
+
+    stwuZeroWalk_(obj, 15);
+    stwuZeroWalk_(obj + 0x3Cu, 15);
+    stwuZeroWalk_(obj + 0x78u, 15);
+    clearMapActorTables_(obj);
+}
+
+// Constructs the CourseData object and default-constructs its four CourseDataFile slots.
+// A null this allocates the 0xEF0 object first; a failed allocation returns without constructing.
+// Address: 0x0269A144
+CourseData::CourseData()
+{
+    uintptr_t obj = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    if (obj == 0)
+    {
+        obj = reinterpret_cast<uintptr_t>(decomp::call<void*>(0x029F1594u, 0xEF0u));
+        if (obj == 0)
+            return;
+    }
+
+    uintptr_t files = obj + 0x10u;
+    if (static_cast<u32>(files) == 0u)
+    {
+        files = reinterpret_cast<uintptr_t>(decomp::call<void*>(0x029F1594u, 0xEE0u));
+        if (files == 0)
+            return;
+    }
+
+    decomp::call<void>(
+        0x02AFA350u,
+        reinterpret_cast<void*>(files),
+        4u,
+        0x3B8u,
+        reinterpret_cast<void*>(static_cast<uintptr_t>(0x026994FCu)));
+}
+
+// Deleting destructor thunk. A null this returns immediately.
+// Frees the object when destroy-flag bit 0 is set. The complete
+// destructor is empty because the four CourseDataFile slots have no
+// destructors. Nested operator delete stays as decomp::call.
+// Address: 0x0269A230
+CourseData::~CourseData()
+{
+    const uintptr_t self = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    const u32 destroy_flag = decomp::guest_gpr(4);
+
+    if (self == 0u)
+        return;
+
+    if ((destroy_flag & 1u) != 0u)
+        decomp::call<void>(0x029F1748u, reinterpret_cast<void*>(self));
+}
+
+// Restores the CourseData singleton-disposer vtable. When this is the live
+// static disposer, clears that slot, destroys sInstance with flag 2, and
+// clears sInstance. Then destroys the IDisposer base and frees the object
+// when destroy-flag bit 0 is set. A null this returns immediately.
+// Address: 0x0269A304
+CourseData::SingletonDisposer_::~SingletonDisposer_()
+{
+    const uintptr_t self = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    const u32 destroy_flag = decomp::guest_gpr(4);
+
+    if (self == 0u)
+        return;
+
+    decomp::be32(self + 0xCu) = 0x100E6048u;
+
+    if (self == static_cast<uintptr_t>(decomp::be32(0x101DB04Cu)))
+    {
+        void* const instance = reinterpret_cast<void*>(
+            static_cast<uintptr_t>(decomp::be32(0x101DB048u)));
+        decomp::be32(0x101DB04Cu) = 0u;
+        decomp::call<void>(0x0269A230u, instance, 2);
+        decomp::be32(0x101DB048u) = 0u;
+    }
+
+    decomp::call<void>(
+        0x02A0A384u,
+        reinterpret_cast<void*>(self),
+        0);
+
+    if ((destroy_flag & 1u) != 0u)
+        decomp::call<void>(0x029F1748u, reinterpret_cast<void*>(self));
+}
+
 // Address: 0x0269A244
 void CourseData::loadRecordCourseFiles()
 {
@@ -108,26 +222,79 @@ void CourseData::loadRecordCourseFiles()
     }
 }
 
-#if 0 // not a decomp slot until verified
+// Formats world-course into query as "%d-%d" with 1-based indices.
+// Returns without formatting when the signed world index is 50 or greater.
 // Address: 0x0269A2B4
 void formatCoursePackName(u32 world, u32 course, GuestCoursePathQuery* query)
 {
-    /* Sketch:
-     * if (world >= 50)
-     *     return;
-     * // query is FixedSafeString-like, already set up by the caller:
-     * //   +0 buffer_ea (8-byte scratch for "WW-CC"), +4 format object EA
-     * //   (prepare uses 0x100B7104), +8 capacity (prepare uses 8).
-     * // Tail-call FixedSafeString format helper 0x02A0F1E4:
-     * //   this = query, fmt = 0x100E6040 ("%d-%d"), a = world+1, b = course+1.
-     * // Buffer then holds the pack name (e.g. "1-1").
-     * // Caller builds Cafe SafeString { cstr = buffer_ea, vtable = 0x100B703C }
-     * // and guest_calls ResMgr::loadCourseResPack(res_mgr, &name, heap).
-     * // Cafe SafeString is not Itanium: cstr at +0, vtable at +4
-     * // (vtable +0x14 = assureTermination nop 0x024C1018).
-     */
+    if (static_cast<s32>(world) >= 50)
+        return;
+
+    decomp::call<void>(
+        kFixedSafeStringFormat,
+        query,
+        reinterpret_cast<const void*>(static_cast<uintptr_t>(kFormatCoursePackName)),
+        world + 1u,
+        course + 1u);
 }
-#endif
+
+// Walks MapActorLoadRes entries and calls sub_02699634 on each one.
+// Address: 0x02699660
+void CourseDataFile::sub_02699660()
+{
+    const uintptr_t self_ea = reinterpret_cast<uintptr_t>(this);
+    const u32 block_ea = guest_u32(self_ea + 0x24u);
+    const s32 entry_num = static_cast<s32>(guest_u32(self_ea + 0x9cu));
+
+    if (block_ea == 0 || entry_num <= 0)
+        return;
+
+    u32 cursor_ea = block_ea;
+    for (s32 remaining = entry_num; remaining != 0; --remaining)
+    {
+        decomp::call<void>(
+            0x02699634u,
+            this,
+            reinterpret_cast<void*>(static_cast<uintptr_t>(cursor_ea)));
+        cursor_ea += 4u;
+    }
+}
+
+// Remaps MapActor type 0x1A7 to 0x29E and type 0x22D to 0x2B1 on one entry.
+// Address: 0x026996B0
+void CourseDataFile::sub_026996B0(MapActorData* actor)
+{
+    const u32 actor_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(actor));
+    const u16 type = decomp::be16(actor_ea);
+
+    if (type == 0x1A7u)
+        decomp::be16(actor_ea) = 0x29Eu;
+    else if (type == 0x22Du)
+        decomp::be16(actor_ea) = 0x2B1u;
+}
+
+// Walks MapActor entries and calls sub_026996B0 on each one.
+// Returns when the MapActor block is missing or the entry count is not positive.
+// Address: 0x026996DC
+void CourseDataFile::sub_026996DC()
+{
+    const uintptr_t self_ea = reinterpret_cast<uintptr_t>(this);
+    const s32 entry_num = static_cast<s32>(guest_u32(self_ea + 0x98u));
+    const u32 block_ea = guest_u32(self_ea + 0x20u);
+
+    if (entry_num <= 0 || block_ea == 0)
+        return;
+
+    u32 cursor_ea = block_ea;
+    for (s32 remaining = entry_num; remaining != 0; --remaining)
+    {
+        decomp::call<void>(
+            0x026996B0u,
+            this,
+            reinterpret_cast<void*>(static_cast<uintptr_t>(cursor_ea)));
+        cursor_ea += 0x18u;
+    }
+}
 
 // Address: 0x0269972C
 void CourseDataFile::parse(const void* image)
@@ -418,6 +585,28 @@ void CourseDataFile::getAreaBox_(sead::BoundBox2f* p_box, const AreaData& area_d
     p_box->set(min, max);
 }
 
+// Address: 0x02699F70
+void CourseDataFile::getLocationBox_(
+    sead::BoundBox2f* p_box, const Location& location, f32 delta_x, f32 delta_y) const
+{
+    const u32 location_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(&location));
+    const u16 offset_x = decomp::be16(location_ea + 0u);
+    const u16 offset_y = decomp::be16(location_ea + 2u);
+    const u16 size_x = decomp::be16(location_ea + 4u);
+    const u16 size_y = decomp::be16(location_ea + 6u);
+    const u32 min_y_tiles = static_cast<u32>(offset_y) + static_cast<u32>(size_y);
+
+    const sead::Vector2f min(
+        f32(offset_x) - delta_x,
+        -f32(min_y_tiles) - delta_y);
+
+    const sead::Vector2f max(
+        min.x + f32(size_x) + delta_x + delta_x,
+        min.y + f32(size_y) + delta_y + delta_y);
+
+    p_box->set(min, max);
+}
+
 // Address: 0x02699D88
 bool CourseDataFile::findAreaIdForOverlappingBox_(
     u8* out_area_id, const sead::BoundBox2f* probe, f32 delta) const
@@ -470,11 +659,16 @@ CourseData* CourseData::sInstance = nullptr;
 # Opt-in so nested bl targets record as decomp::call in the harness log.
 */
 
+// Address: 0x0269A2DC
 CourseDataFile* CourseData::getFile(s32 index)
 {
-    CourseDataFile* p_cd_file = &(mFile[index]);
-    if (!p_cd_file->getBlock(CourseDataFile::cBlock_AreaData))
+    const u32 self_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(this));
+    u32 file_ea = self_ea + 0x10u;
+    if (static_cast<u32>(index) < 4u)
+        file_ea += static_cast<u32>(index) * 0x3B8u;
+
+    if (guest_u32(file_ea + 0x28u) == 0)
         return nullptr;
 
-    return p_cd_file;
+    return reinterpret_cast<CourseDataFile*>(static_cast<uintptr_t>(file_ea));
 }

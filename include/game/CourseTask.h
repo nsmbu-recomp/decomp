@@ -168,3 +168,9 @@ private:
     u32             _450[(0x5A4 - 0x450) / sizeof(u32)];
 };
 static_assert(sizeof(CourseTask) == 0x5A4);
+
+/// Returns the 0x984-byte course-file slot for `index` on the holder at `0x101D15E0`.
+/// Slots start at `holder+0x10`. An unsigned index of 10 or greater uses slot 0.
+/// Area-enter tails call this after the clamped file index from `sub_0200595C`.
+// Address: 0x024BC2DC
+void* sub_024BC2DC(void* holder, u32 index);

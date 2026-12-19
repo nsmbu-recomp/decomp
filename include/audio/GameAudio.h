@@ -363,3 +363,9 @@ private:
     // Address: 0x101C63D0
     static AudioObjctCmnMap* sAudioObjMap;
 };
+
+// AreaTask::prepare calls this with no arguments. Loads GameAudio::sInstance
+// and returns when that pointer is null; otherwise clears the three halfword
+// flag masks at +0xE, +0x12, and +0x10. Makes no nested calls.
+// Address: 0x0202B098
+void sub_0202B098();

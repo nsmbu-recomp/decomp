@@ -5,6 +5,11 @@
 
 class Quake
 {
+    // Returns the Quake singleton, constructing it on first use from heap.
+    // Live guest slots: sInstance 0x101D1660 and
+    // SingletonDisposer_::sStaticDisposer 0x101D1664. A null slot allocates
+    // 0x58 bytes, constructs the disposer (vtable 0x100B7CF0), then runs
+    // Quake::Quake at 0x024C46CC. AreaTask::prepare calls this.
     // createInstance()                             Address: 0x024C47B4
     // deleteInstance()                             Address: Deleted
     // sInstance                                    Address: 0x101D1660

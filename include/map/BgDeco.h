@@ -25,6 +25,11 @@ public:
     };
 
 public:
+    // Resets decoration settings, loads flower, grass, and butterfly archives
+    // and textures for Bg::mFlowerType, copies the first two flower textures
+    // into the last two slots, creates the four TexQuadDeco renderers, then
+    // calls updateGrassAndFlowers(true). Bg::sub_0268B674 calls this on the
+    // BgDeco at Bg+0x3F90.
     // Address: 0x0268A038
     void initialize();
 

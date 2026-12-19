@@ -9,6 +9,11 @@ class ActorBase;
 // vtbl Address: 0x10001364
 class AttentionMgr
 {
+    // Returns the AttentionMgr singleton, constructing it on first use from heap.
+    // Live guest slots: sInstance 0x101C30E8 and
+    // SingletonDisposer_::sStaticDisposer 0x101C30EC. A null slot allocates
+    // 0x24 bytes, constructs the disposer (vtable 0x10001354), then runs
+    // AttentionMgr::AttentionMgr at 0x0200CB88. AreaTask::prepare calls this.
     // createInstance()                             Address: 0x0200CC0C
     // deleteInstance()                             Address: Deleted
     // sInstance                                    Address: 0x101C30E8
