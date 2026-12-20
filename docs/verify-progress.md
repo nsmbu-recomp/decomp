@@ -120,14 +120,13 @@ Verify could not compile several units until these landed in `decomp`:
 ## Open harness failures
 
 None of the previous mismatch/error rows remain.
-Ten bodies stay **blocked**:
-`CourseTask::prepare`, `CourseTask` ctor/dtor, `AreaTask` ctor/dtor, `Scene::setCourse_Story`, `resetMainGameRunState`, `copySaveRecordIntoMainGame`, `ResMgr::loadCourseResPack`, and `SaveMgr::applySaveFile`.
+Ten bodies stay **blocked**: `CourseTask::prepare`, `CourseTask` ctor/dtor, `AreaTask` ctor/dtor, `Scene::setCourse_Story`, `resetMainGameRunState`, `copySaveRecordIntoMainGame`, `ResMgr::loadCourseResPack`, and `SaveMgr::applySaveFile`.
 
 ## Next
 
 1. For each harness-ok row whose source is not in `drop.txt`, run paired boots.
 2. Score or document header inlines.
-3. Strengthen the harness or autoglue for the blocked `drop.txt` bodies (parent [decomp-autoglue.md](../../docs/plans/decomp-autoglue.md)), including sead task vtables and destructor vptr dispatch.
+3. Strengthen the harness or autoglue for the blocked `drop.txt` bodies (parent [full-decomp-build.md](../../docs/plans/full-decomp-build.md) and [tools/verify/README.md](../../tools/verify/README.md)), including sead task vtables and destructor vptr dispatch.
 
 ## Header inlines (49)
 

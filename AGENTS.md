@@ -28,7 +28,9 @@ Write the readable body (or a sketch) first.
 Introduce a `decomp::` op only after verify fails without it, and keep the span as small as possible.
 
 Same-file helpers that look replaceable (`decomp::call(0xADDR, …)` where `ADDR` is already a body in this tree) often still need the address call: the plain recompile records that nested call, and a direct C++ call does not.
-That rewrite waits on autoglue (parent `docs/plans/decomp-autoglue.md`).
+A file that ends with `/* NSMBU glue` can keep the readable `sub_XXXXXXXX` call.
+Parent `tools/verify/autoglue.py` rewrites that call to `decomp::call` in the build directory.
+See parent `tools/verify/README.md`.
 
 ## Track every sketch, declare, and decompile
 
