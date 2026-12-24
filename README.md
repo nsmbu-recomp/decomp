@@ -12,7 +12,7 @@ See Sead for matching policy.
 Reverse-engineered game headers live in `include/` in this repository (formerly [nsmbu/headers](https://github.com/nsmbu/headers)).
 
 NintendoWare and engine dependencies are vendored under `lib/` (no nested git submodules).
-Upstream remotes and the pull workflow are documented in the nsmbu-recomp `decompile` skill's sync reference (`.cursor/skills/decompile/references/decomp-sync.md`, `tools/decomp/sources.toml`, `tools/decomp/sync_upstream.py`).
+Upstream remotes and the pull workflow are in the parent `tools/decomp/sources.toml`, `tools/decomp/sync_upstream.py`, and `tools/decomp/README.md`.
 
 * [sead](https://github.com/nsmbu/sead) is `lib/sead`.
   It includes the packages agl and nw_ptcl.
