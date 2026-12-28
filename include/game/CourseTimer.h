@@ -68,6 +68,9 @@ public:
     // Address: 0x024C1510
     u32 getBonusTime() const;
 
+    // Address: 0x024C154C
+    f32 sub_024C154C() const;
+
 protected:
     u32             mFreezeTime;
     u32             mTime;          // seconds << 12

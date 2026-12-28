@@ -47,6 +47,14 @@ u32 CourseTimer::getBonusTime() const
     return fromUnits((mBeginTime + bonus_units) - mTime);
 }
 
+// Address: 0x024C154C
+f32 CourseTimer::sub_024C154C() const
+{
+    const u32 bonus_units = toUnits(mBonusTime);
+    const u32 diff_units = (mBeginTime + bonus_units) - mTime;
+    return static_cast<f32>(diff_units) / static_cast<f32>(toUnits(1u));
+}
+
 // Address: 0x024C13BC
 void CourseTimer::checkHurryUp()
 {
