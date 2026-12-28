@@ -40,6 +40,13 @@ u32 CourseTimer::getSeconds() const
     return fromUnits(mTime + one_in_units - 1u);
 }
 
+// Address: 0x024C1510
+u32 CourseTimer::getBonusTime() const
+{
+    const u32 bonus_units = toUnits(mBonusTime);
+    return fromUnits((mBeginTime + bonus_units) - mTime);
+}
+
 // Address: 0x024C13BC
 void CourseTimer::checkHurryUp()
 {

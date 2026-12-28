@@ -65,6 +65,9 @@ public:
         mBonusTime = time;
     }
 
+    // Address: 0x024C1510
+    u32 getBonusTime() const;
+
 protected:
     u32             mFreezeTime;
     u32             mTime;          // seconds << 12
