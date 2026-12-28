@@ -15,6 +15,7 @@ public:
     void detachAll();
     void detachSubTree();
     void pushBackSibling(TreeNode* n);
+// Address: 0x029F2568
     void pushBackChild(TreeNode* n);
     void pushFrontChild(TreeNode* n);
     void insertBeforeSelf(TreeNode* n);
