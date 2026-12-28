@@ -26,6 +26,10 @@ constexpr u32 kParallelExecJobLimit = 0x1000u;
 constexpr u32 kListNodeUnlink = 0x029F1A70u;
 constexpr u32 kMethodTreeNodeLock = 0x029FF410u;
 constexpr u32 kMethodTreeNodeUnlock = 0x029FF420u;
+constexpr u32 kTaskBaseGetMethodTreeMgr = 0x029FF888u;
+constexpr u32 kTaskBaseAttachMethod = 0x029FF898u;
+constexpr u32 kMethodTreeMgrLockMutex = 0x02A18F20u;
+constexpr u32 kMethodTreeMgrUnlockMutex = 0x02A18F54u;
 
 struct RenderMgrListFields
 {
@@ -162,6 +166,17 @@ void LayerMgr::pauseDraw(bool pause)
     _160.mPauseFlag.setDirect(flag);
 
     decomp::call<void>(kMethodTreeNodeUnlock, &_160);
+}
+
+// Address: 0x024E14D0
+void LayerMgr::attachCalcImpl()
+{
+    sead::MethodTreeMgr* mgr =
+        decomp::call<sead::MethodTreeMgr*>(kTaskBaseGetMethodTreeMgr, this);
+
+    decomp::call<void>(kMethodTreeMgrLockMutex, mgr);
+    decomp::call<void>(kTaskBaseAttachMethod, this, static_cast<s32>(0), &_b8);
+    decomp::call<void>(kMethodTreeMgrUnlockMutex, mgr);
 }
 
 // Address: 0x024E1498
