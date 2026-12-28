@@ -119,6 +119,7 @@ bool ActorBase::preDraw_()
     return true;
 }
 
+// Address: 0x02002FA0
 bool ActorBase::draw_()
 {
     return true;
