@@ -9,7 +9,43 @@
 #include <heap/seadHeapMgr.h>
 #include <heap/seadUnitHeap.h>
 
-SEAD_SINGLETON_DISPOSER_IMPL(ActorMgr)
+namespace {
+
+constexpr u32 kActorMgrSingletonDisposerVtbl = 0x10000CD0u;
+constexpr u32 kSeadIDisposerDtor = 0x02A0A384u;
+constexpr u32 kOperatorDelete = 0x029F1748u;
+
+}  // namespace
+
+ActorMgr* ActorMgr::sInstance = nullptr;
+ActorMgr::SingletonDisposer_* ActorMgr::SingletonDisposer_::sStaticDisposer = nullptr;
+
+SEAD_CREATE_SINGLETON_INSTANCE(ActorMgr)
+SEAD_DELETE_SINGLETON_INSTANCE(ActorMgr)
+
+// Address: 0x02009FA8
+ActorMgr::SingletonDisposer_::~SingletonDisposer_()
+{
+    const u32 destroy_flag = decomp::guest_gpr(4);
+
+    if (this == nullptr)
+        return;
+
+    decomp::be32(reinterpret_cast<uintptr_t>(this) + 0xCu) = kActorMgrSingletonDisposerVtbl;
+
+    if (this == sStaticDisposer)
+    {
+        ActorMgr* instance = sInstance;
+        sStaticDisposer = nullptr;
+        instance->~ActorMgr();
+        sInstance = nullptr;
+    }
+
+    decomp::call<void>(kSeadIDisposerDtor, this, 0);
+
+    if ((destroy_flag & 1u) != 0u)
+        decomp::call<void>(kOperatorDelete, this);
+}
 
 // Address: 0x02008AB0
 ActorMgr::ActorMgr()
