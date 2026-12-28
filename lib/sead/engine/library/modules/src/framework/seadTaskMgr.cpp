@@ -161,6 +161,7 @@ void TaskMgr::destroyTaskSync(TaskBase* task)
     }
 }
 
+// Address: 0x02A00CA4
 void TaskMgr::doDestroyTask_(TaskBase* task)
 {
     ScopedLock<CriticalSection> lock(&mCriticalSection);

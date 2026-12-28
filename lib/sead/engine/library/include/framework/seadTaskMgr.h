@@ -198,6 +198,7 @@ public:
 private:
     // Address: 0x02A0167C
     bool destroyable_(TaskBase* task);
+    // Address: 0x02A00CA4
     void doDestroyTask_(TaskBase* task);
     void calcCreation_();
     void calcDestruction_();
