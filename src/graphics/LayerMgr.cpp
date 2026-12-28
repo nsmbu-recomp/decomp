@@ -163,3 +163,17 @@ void LayerMgr::pauseDraw(bool pause)
 
     decomp::call<void>(kMethodTreeNodeUnlock, &_160);
 }
+
+// Address: 0x024E1498
+sead::MethodTreeNode* LayerMgr::getMethodTreeNode(s32 method_type)
+{
+    const u32 type = static_cast<u32>(method_type);
+
+    if (type <= 1u)
+        return &_b8;
+    if (type <= 7u)
+        return &_10c;
+    if (type <= 10u)
+        return &_160;
+    return nullptr;
+}
