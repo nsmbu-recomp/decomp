@@ -40,6 +40,7 @@ void MethodTreeNode::lock_()
         mCriticalSection->lock();
 }
 
+// Address: 0x029FF420
 void MethodTreeNode::unlock_()
 {
     if (mCriticalSection != nullptr)
