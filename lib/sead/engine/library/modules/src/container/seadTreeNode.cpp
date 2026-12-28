@@ -28,6 +28,7 @@ void TreeNode::pushBackChild(TreeNode* n)
     }
 }
 
+// Address: 0x029F2514
 void TreeNode::pushBackSibling(TreeNode* n)
 {
     n->detachSubTree();
