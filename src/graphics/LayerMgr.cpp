@@ -23,6 +23,18 @@ constexpr u32 kMiiCentralMgrModelGpuInitializerOff = 0x24u;
 constexpr u32 kOSMemoryBarrier = 0x02B078F8u;
 constexpr u32 kParallelExecJobLimit = 0x1000u;
 
+constexpr u32 kListNodeUnlink = 0x029F1A70u;
+
+struct RenderMgrListFields
+{
+    sead::ListNode mStartEnd;
+    s32 mCount;
+    s32 mMemberOffset;
+};
+
+static_assert(sizeof(RenderMgrListFields) == sizeof(sead::OffsetList<RenderObjRenderMgr>),
+              "RenderMgrListFields must mirror sead::OffsetList<RenderObjRenderMgr>");
+
 } // namespace
 
 // Address: 0x024E0E50
@@ -94,4 +106,17 @@ void LayerMgr::calcParallelExec(sead::ProcessMeterBarBase* /*meter*/)
                              mii_central_mgr + kMiiCentralMgrModelGpuInitializerOff);
 
     decomp::call<void>(kOSMemoryBarrier);
+}
+
+// Address: 0x024E1260
+void LayerMgr::removeRenderMgr(RenderObjRenderMgr* render_mgr)
+{
+    mCriticalSection.lock();
+
+    RenderMgrListFields& list = *reinterpret_cast<RenderMgrListFields*>(&mRenderMgr);
+    void* const node = sead::PtrUtil::addOffset(render_mgr, list.mMemberOffset);
+    decomp::call<void>(kListNodeUnlink, node);
+    list.mCount -= 1;
+
+    mCriticalSection.unlock();
 }
