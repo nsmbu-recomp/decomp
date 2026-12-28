@@ -38,23 +38,24 @@ ActorMgr::~ActorMgr()
     doDeleteActors_(true);
 }
 
+// Address: 0x020090CC
 ActorBase* ActorMgr::doConstructActor_(const ActorCreateParam& param, bool create_immediately)
 {
     ActorBase* p_actor = nullptr;
     sead::Heap* heap = nullptr;
 
-    s32 profile_id = param.p_profile->getID();
+    s32 profile_id = param.profile->getID();
 
     if (profile_id == ProfileInfo::cProfileID_PlayerObject ||
         profile_id == ProfileInfo::cProfileID_TottenPlayer ||
         profile_id == ProfileInfo::cProfileID_CourseSelectPlayer ||
         profile_id == ProfileInfo::cProfileID_CourseSelectPlayer2PSub)
     {
-        heap = sead::FrameHeap::tryCreate(0, "PlayerHeap", mpPlayerUnitHeap);
+        heap = sead::FrameHeap::tryCreate(0, "PlayerHeap", mPlayerUnitHeap);
     }
     else
     {
-        heap = sead::FrameHeap::tryCreate(0, "ActorHeap", mpActorUnitHeap);
+        heap = sead::FrameHeap::tryCreate(0, "ActorHeap", mActorUnitHeap);
     }
 
     if (heap != nullptr)
@@ -64,7 +65,7 @@ ActorBase* ActorMgr::doConstructActor_(const ActorCreateParam& param, bool creat
 
         sead::CurrentHeapSetter chs(heap);
 
-        p_actor = (*param.p_profile->getActorFactory())(param);
+        p_actor = (*param.profile->getActorFactory())(param);
         mActorPtrCache.pushActor(p_actor);
     }
 
