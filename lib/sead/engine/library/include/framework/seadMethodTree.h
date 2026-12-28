@@ -69,6 +69,7 @@ public:
             return nullptr;
     }
 
+// Address: 0x029FF3A0
     void attachMutexRec_(CriticalSection* m) const;
     void detachAll();
 // Address: 0x029FF410

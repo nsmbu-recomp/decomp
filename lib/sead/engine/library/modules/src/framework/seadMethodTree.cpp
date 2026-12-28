@@ -4,6 +4,7 @@
 
 namespace sead {
 
+// Address: 0x029FF3A0
 void
 MethodTreeNode::attachMutexRec_(
     CriticalSection* m
