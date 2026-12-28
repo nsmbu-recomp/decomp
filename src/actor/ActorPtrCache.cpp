@@ -51,6 +51,7 @@ ActorPtrCache::iterator ActorPtrCache::find(ActorFindFunc* io_find_func, iterato
     return it;
 }
 
+// Address: 0x0200A3A8
 void ActorPtrCache::pushActor(ActorBase* io_actor)
 {
     // SEAD_ASSERT_MSG(io_actor != nullptr, "io_actor must be valid(%08x).", uintptr(io_actor));
