@@ -20,7 +20,30 @@ constexpr u32 kOperatorDelete = 0x029F1748u;
 ActorMgr* ActorMgr::sInstance = nullptr;
 ActorMgr::SingletonDisposer_* ActorMgr::SingletonDisposer_::sStaticDisposer = nullptr;
 
-SEAD_CREATE_SINGLETON_INSTANCE(ActorMgr)
+// Address: 0x02008CB4
+ActorMgr* ActorMgr::createInstance(sead::Heap* heap)
+{
+    if (sInstance != nullptr)
+        return sInstance;
+
+    void* const allocated = decomp::call<void*>(0x029F18DCu, 0x6A44u, heap, 4u);
+
+    if (allocated != nullptr)
+    {
+        decomp::call<void>(0x02A0A2FCu, allocated);
+        decomp::be32(static_cast<u32>(reinterpret_cast<uintptr_t>(allocated)) + 0xCu) = kActorMgrSingletonDisposerVtbl;
+    }
+
+    SingletonDisposer_::sStaticDisposer = reinterpret_cast<SingletonDisposer_*>(allocated);
+
+    if (allocated != nullptr)
+        sInstance = new (allocated) ActorMgr();
+    else
+        sInstance = nullptr;
+
+    return sInstance;
+}
+
 SEAD_DELETE_SINGLETON_INSTANCE(ActorMgr)
 
 // Address: 0x02009FA8
