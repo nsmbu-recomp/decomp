@@ -76,6 +76,9 @@ public:
     // Address: 0x024E1260
     void removeRenderMgr(RenderObjRenderMgr* render_mgr);
 
+    // Address: 0x024E12C8
+    void pauseCalc(bool pause) override;
+
     void setDRCUniqueView(bool enable)
     {
         mIsDRCUniqueView = enable;

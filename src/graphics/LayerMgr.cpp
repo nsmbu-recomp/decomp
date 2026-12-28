@@ -24,6 +24,8 @@ constexpr u32 kOSMemoryBarrier = 0x02B078F8u;
 constexpr u32 kParallelExecJobLimit = 0x1000u;
 
 constexpr u32 kListNodeUnlink = 0x029F1A70u;
+constexpr u32 kMethodTreeNodeLock = 0x029FF410u;
+constexpr u32 kMethodTreeNodeUnlock = 0x029FF420u;
 
 struct RenderMgrListFields
 {
@@ -119,4 +121,20 @@ void LayerMgr::removeRenderMgr(RenderObjRenderMgr* render_mgr)
     list.mCount -= 1;
 
     mCriticalSection.unlock();
+}
+
+// Address: 0x024E12C8
+void LayerMgr::pauseCalc(bool pause)
+{
+    decomp::call<void>(kMethodTreeNodeLock, &_b8);
+
+    const sead::MethodTreeNode::PauseFlag flag =
+        pause ? sead::MethodTreeNode::cPause_Self : sead::MethodTreeNode::cPause_None;
+
+    if (sead::MethodTreeNode::PauseEventDelegate* delegate = _b8.mPauseEventDelegate)
+        delegate->invoke(&_b8, flag);
+
+    _b8.mPauseFlag.setDirect(flag);
+
+    decomp::call<void>(kMethodTreeNodeUnlock, &_b8);
 }
