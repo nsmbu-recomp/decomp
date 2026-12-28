@@ -10,6 +10,7 @@ class TreeNode
 public:
     TreeNode();
 
+    // Address: 0x029F23C0
     void clearLinks();
     // Address: 0x029F24DC
     void detachAll();
