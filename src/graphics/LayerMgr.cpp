@@ -26,6 +26,7 @@ constexpr u32 kParallelExecJobLimit = 0x1000u;
 constexpr u32 kListNodeUnlink = 0x029F1A70u;
 constexpr u32 kMethodTreeNodeLock = 0x029FF410u;
 constexpr u32 kMethodTreeNodeUnlock = 0x029FF420u;
+constexpr u32 kMethodTreeNodeDetachAll = 0x029FF430u;
 constexpr u32 kTaskBaseGetMethodTreeMgr = 0x029FF888u;
 constexpr u32 kTaskBaseAttachMethod = 0x029FF898u;
 constexpr u32 kMethodTreeMgrLockMutex = 0x02A18F20u;
@@ -189,6 +190,12 @@ void LayerMgr::attachDrawImpl()
     decomp::call<void>(kTaskBaseAttachMethod, this, static_cast<s32>(7), &_10c);
     decomp::call<void>(kTaskBaseAttachMethod, this, static_cast<s32>(10), &_160);
     decomp::call<void>(kMethodTreeMgrUnlockMutex, mgr);
+}
+
+// Address: 0x024E1588
+void LayerMgr::detachCalcImpl()
+{
+    decomp::call<void>(kMethodTreeNodeDetachAll, &_b8);
 }
 
 // Address: 0x024E1498
