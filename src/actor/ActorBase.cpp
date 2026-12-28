@@ -108,6 +108,7 @@ void ActorBase::postExecute_(MainState state)
 {
 }
 
+// Address: 0x02002F94
 void ActorBase::finalUpdate_()
 {
 }
