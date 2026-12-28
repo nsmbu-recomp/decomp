@@ -1,5 +1,6 @@
 #include <graphics/FrameCtrl.h>
 
+// Address: 0x024DEE24
 FrameCtrl::FrameCtrl()
     : mFrameStart(0.0f)
     , mFrameEnd(1.0f)
