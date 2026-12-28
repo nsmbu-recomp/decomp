@@ -6,13 +6,15 @@
 #include <player/Yoshi.h>
 
 #include <heap/seadFrameHeap.h>
+#include <heap/seadHeapMgr.h>
 #include <heap/seadUnitHeap.h>
 
 SEAD_SINGLETON_DISPOSER_IMPL(ActorMgr)
 
+// Address: 0x02008AB0
 ActorMgr::ActorMgr()
-    : mpPlayerUnitHeap(nullptr)
-    , mpActorUnitHeap(nullptr)
+    : mPlayerUnitHeap(nullptr)
+    , mActorUnitHeap(nullptr)
     , mActorPtrCache(sead::HeapMgr::instance()->getCurrentHeap(), 520)
     , mActorCreateImmediately(false)
     , mActorDrawDone(false)
