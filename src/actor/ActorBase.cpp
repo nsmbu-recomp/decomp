@@ -68,6 +68,7 @@ bool ActorBase::preCreate_()
     return true;
 }
 
+// Address: 0x02002F84
 ActorBase::Result ActorBase::create_()
 {
     return cResult_Success;
