@@ -29,6 +29,7 @@ void Renderer::setViewBoundBox(const sead::BoundBox2f& box)
     mViewBoundBox.setMax(box.getMax());
 }
 
+// Address: 0x024FA76C
 void Renderer::calcForAreaTask()
 {
     mProjection3D.setNear(1.0f);
