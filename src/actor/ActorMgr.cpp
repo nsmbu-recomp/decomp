@@ -431,6 +431,7 @@ void ActorMgr::addToFinalUpdate(ActorBase* p_actor)
         mActorFinalUpdate.pushBack(p_actor);
 }
 
+// Address: 0x02009ECC
 void ActorMgr::draw()
 {
     mActorDrawDone = true;
