@@ -92,6 +92,7 @@ void TreeNode::insertAfterSelf(TreeNode* n)
     n->mParent = mParent;
 }
 
+// Address: 0x029F24DC
 void TreeNode::detachAll()
 {
     detachSubTree();
