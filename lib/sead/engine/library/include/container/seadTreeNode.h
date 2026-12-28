@@ -11,14 +11,14 @@ public:
     TreeNode();
 
     void clearLinks();
-// Address: 0x029F24DC
+    // Address: 0x029F24DC
     void detachAll();
-// Address: 0x029F2410
+    // Address: 0x029F2410
     void detachSubTree();
     void pushBackSibling(TreeNode* n);
-// Address: 0x029F2568
+    // Address: 0x029F2568
     void pushBackChild(TreeNode* n);
-// Address: 0x029F25B8
+    // Address: 0x029F25B8
     void pushFrontChild(TreeNode* n);
     void insertBeforeSelf(TreeNode* n);
     void insertAfterSelf(TreeNode* n);
