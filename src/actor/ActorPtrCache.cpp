@@ -140,6 +140,7 @@ void ActorPtrCache::popActor(const ActorBase* i_actor)
     }
 }
 
+// Address: 0x0200A5C8
 ActorBase* ActorPtrCache::getActorPtr(ActorUniqueID id) const
 {
     if (id.isValid())
