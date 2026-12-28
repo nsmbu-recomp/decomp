@@ -125,17 +125,9 @@ bool ActorBase::draw_()
     return true;
 }
 
+// Address: 0x02002F38
 void ActorBase::postDraw_(MainState state)
 {
-    switch (state)
-    {
-    case cState_None:
-        break;
-    case cState_Failed:
-        break;
-    case cState_Success:
-        break;
-    }
 }
 
 bool ActorBase::preDelete_()
