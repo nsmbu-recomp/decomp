@@ -155,6 +155,7 @@ ActorBase* ActorPtrCache::getActorPtr(ActorUniqueID id) const
     return nullptr;
 }
 
+// Address: 0x0200A608
 u32 ActorPtrCache::count(ActorFindFunc* io_find_func) const
 {
     // SEAD_ASSERT_MSG(io_find_func != nullptr, "io_find_func must be valid(%08x).", uintptr(io_find_func));
