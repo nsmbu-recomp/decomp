@@ -179,6 +179,18 @@ void LayerMgr::attachCalcImpl()
     decomp::call<void>(kMethodTreeMgrUnlockMutex, mgr);
 }
 
+// Address: 0x024E1524
+void LayerMgr::attachDrawImpl()
+{
+    sead::MethodTreeMgr* mgr =
+        decomp::call<sead::MethodTreeMgr*>(kTaskBaseGetMethodTreeMgr, this);
+
+    decomp::call<void>(kMethodTreeMgrLockMutex, mgr);
+    decomp::call<void>(kTaskBaseAttachMethod, this, static_cast<s32>(7), &_10c);
+    decomp::call<void>(kTaskBaseAttachMethod, this, static_cast<s32>(10), &_160);
+    decomp::call<void>(kMethodTreeMgrUnlockMutex, mgr);
+}
+
 // Address: 0x024E1498
 sead::MethodTreeNode* LayerMgr::getMethodTreeNode(s32 method_type)
 {
