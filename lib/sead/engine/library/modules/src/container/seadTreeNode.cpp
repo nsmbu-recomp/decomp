@@ -170,6 +170,7 @@ s32 TreeNode::countChildren() const
     return i;
 }
 
+// Address: 0x029F2484
 void TreeNode::clearChildLinksRecursively_()
 {
     TreeNode* node = mChild;

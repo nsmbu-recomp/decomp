@@ -31,6 +31,7 @@ public:
     s32 countChildren() const;
 
 protected:
+    // Address: 0x029F2484
     void clearChildLinksRecursively_();
 
 protected:
