@@ -424,9 +424,11 @@ void ActorMgr::execute()
     }
 }
 
+// Address: 0x02009EA0
 void ActorMgr::addToFinalUpdate(ActorBase* p_actor)
 {
-    mActorFinalUpdate.pushBack(p_actor);
+    if (!mActorFinalUpdate.isFull())
+        mActorFinalUpdate.pushBack(p_actor);
 }
 
 void ActorMgr::draw()
