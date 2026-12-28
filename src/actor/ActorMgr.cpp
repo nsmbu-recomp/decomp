@@ -276,9 +276,13 @@ void ActorMgr::destroyAdditionalHeap(sead::Heap** pp_heap)
 
 namespace {
 
+// Address: 0x020096FC
 void RequestDeleteNotPlayerYoshiItem(ActorBase* p_actor, u32)
 {
-    if (p_actor->getProfileID() == ProfileInfo::cProfileID_PlayerObject || p_actor->getProfileID() == ProfileInfo::cProfileID_TottenPlayer)
+    if (p_actor->getProfileID() == ProfileInfo::cProfileID_PlayerObject)
+        return;
+
+    if (p_actor->getProfileID() == ProfileInfo::cProfileID_TottenPlayer)
         return;
 
     if (p_actor->getProfileID() == ProfileInfo::cProfileID_Yoshi)

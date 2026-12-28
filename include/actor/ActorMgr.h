@@ -74,6 +74,8 @@ public:
     /// Forces immediate teardown via @c doDeleteActors_(true); leaves the singleton and unit heaps intact
     /// (do not call @c initialize again). Retail calls this from @c AreaTask vtbl slot exit @c 0x024B7F14
     /// (with particle / CoinOrigin teardown); the method itself does not destroy CourseTask/AreaTask.
+    /// @c RequestDeleteNotPlayerYoshiItem (@c ActorPtrCache::forEach callback) performs the selective delete requests.
+    // RequestDeleteNotPlayerYoshiItem                                               Address: 0x020096FC
     // Address: 0x020098A8
     void destroy();
 
