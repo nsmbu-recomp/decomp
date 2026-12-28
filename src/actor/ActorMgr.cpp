@@ -104,6 +104,7 @@ void ActorMgr::delete_(ActorBase* p_actor)
     p_actor->deleteRequest();
 }
 
+// Address: 0x02009338
 void ActorMgr::doDelete_(ActorBase* p_actor)
 {
     mExecuteManage.erase(p_actor);
