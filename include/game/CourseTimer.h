@@ -32,6 +32,9 @@ public:
     // Address: 0x024C1438
     void update();
 
+    // Address: 0x024C13BC
+    void checkHurryUp();
+
     // Address: 0x024C14C0
     void addTimeLimitSeconds(u32 seconds);
     
