@@ -71,6 +71,7 @@ ActorBase* ActorMgr::doConstructActor_(const ActorCreateParam& param, bool creat
     return p_actor;
 }
 
+// Address: 0x02009218
 ActorBase::MainState ActorMgr::doCreate_(ActorBase* p_actor)
 {
     if (p_actor->isActive())
