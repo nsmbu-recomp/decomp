@@ -130,6 +130,7 @@ void ActorBase::postDraw_(MainState state)
 {
 }
 
+// Address: 0x02002FA8
 bool ActorBase::preDelete_()
 {
     return true;
