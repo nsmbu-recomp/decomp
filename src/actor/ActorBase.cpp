@@ -72,19 +72,9 @@ ActorBase::Result ActorBase::create_()
     return cResult_Success;
 }
 
+// Address: 0x02002F00
 void ActorBase::postCreate_(MainState state)
 {
-    switch (state)
-    {
-    case cState_None:
-        break;
-    case cState_Failed:
-        break;
-    case cState_Success:
-        break;
-    case cState_Wait:
-        break;
-    }
 }
 
 // Address: 0x02002F04
