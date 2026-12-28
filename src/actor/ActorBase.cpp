@@ -103,17 +103,9 @@ bool ActorBase::execute_()
     return true;
 }
 
+// Address: 0x02002F34
 void ActorBase::postExecute_(MainState state)
 {
-    switch (state)
-    {
-    case cState_None:
-        break;
-    case cState_Failed:
-        break;
-    case cState_Success:
-        break;
-    }
 }
 
 void ActorBase::finalUpdate_()
