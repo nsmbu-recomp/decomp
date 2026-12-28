@@ -13,6 +13,7 @@ public:
     void clearLinks();
 // Address: 0x029F24DC
     void detachAll();
+// Address: 0x029F2410
     void detachSubTree();
     void pushBackSibling(TreeNode* n);
 // Address: 0x029F2568

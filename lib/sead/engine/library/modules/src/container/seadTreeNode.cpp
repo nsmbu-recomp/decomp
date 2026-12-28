@@ -102,6 +102,7 @@ void TreeNode::detachAll()
     clearLinks();
 }
 
+// Address: 0x029F2410
 void TreeNode::detachSubTree()
 {
     if (mPrev != nullptr)
