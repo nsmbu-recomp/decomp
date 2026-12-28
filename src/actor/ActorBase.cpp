@@ -87,6 +87,7 @@ void ActorBase::postCreate_(MainState state)
     }
 }
 
+// Address: 0x02002F04
 bool ActorBase::preExecute_()
 {
     EventMgr* event_mgr = EventMgr::instance();
