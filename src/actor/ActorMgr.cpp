@@ -319,8 +319,12 @@ void ActorMgr::destroy()
     doDeleteActors_(true);
 }
 
+// Address: 0x02009954
 void ActorMgr::createLater(const ActorCreateParam& param)
 {
+    if (mDeferredActorCreate.isFull())
+        return;
+
     mDeferredActorCreate.pushBack(param);
 }
 
