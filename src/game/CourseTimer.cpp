@@ -24,6 +24,14 @@ u32 CourseTimer::toUnits(u32 seconds)
     return seconds << 0xCu;
 }
 
+// Address: 0x024C134C
+void CourseTimer::setTimer(u32 seconds)
+{
+    const u32 units = toUnits(seconds);
+    mTime = units;
+    mBeginTime = units;
+}
+
 // Address: 0x024C1384
 u32 CourseTimer::getSeconds() const
 {
