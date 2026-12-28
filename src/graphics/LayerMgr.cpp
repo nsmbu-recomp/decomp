@@ -13,6 +13,16 @@ constexpr u32 kPtclMgrIsUseDisplayListOff = 0x848u;
 constexpr u32 kPtclMgrDisplayListCalc = 0x2A7E158u;
 constexpr u32 kAglRendererCalcGpuJob = 0x2A3AAA8u;
 
+constexpr u32 kRenderObjParallelExecuterReset = 0x024FD4A0u;
+constexpr u32 kRenderObjParallelExecuterAppend = 0x024FD4ACu;
+constexpr u32 kRenderObjParallelExecuterRun = 0x024FD610u;
+constexpr u32 kRenderObjParallelExecuterJobCountOff = 0x4000u;
+constexpr u32 kMiiCentralMgrInstance = 0x101D2CC4u;
+constexpr u32 kMiiModelGpuInitializerCalc = 0x024E9D6Cu;
+constexpr u32 kMiiCentralMgrModelGpuInitializerOff = 0x24u;
+constexpr u32 kOSMemoryBarrier = 0x02B078F8u;
+constexpr u32 kParallelExecJobLimit = 0x1000u;
+
 } // namespace
 
 // Address: 0x024E0E50
@@ -42,4 +52,46 @@ void LayerMgr::calcDL()
     agl::lyr::Renderer* renderer = agl::lyr::Renderer::instance();
     decomp::call<void>(kAglRendererCalcGpuJob, renderer, agl::lyr::cDisplayType_Top_TV);
     decomp::call<void>(kAglRendererCalcGpuJob, renderer, agl::lyr::cDisplayType_Bottom_DRC);
+}
+
+// Address: 0x024E0FEC
+void LayerMgr::calcParallelExec(sead::ProcessMeterBarBase* /*meter*/)
+{
+    u8* const parallel = reinterpret_cast<u8*>(mRenderObjParallelExecuter);
+    void** const job_slots = reinterpret_cast<void**>(parallel);
+    u32* const job_count =
+        reinterpret_cast<u32*>(parallel + kRenderObjParallelExecuterJobCountOff);
+
+    decomp::call<void>(kRenderObjParallelExecuterReset, parallel);
+
+    if (*job_count < kParallelExecJobLimit)
+    {
+        const u32 index = (*job_count)++;
+        job_slots[index] = &mGpuCalcObjTV;
+    }
+
+    if (*job_count < kParallelExecJobLimit)
+    {
+        const u32 index = (*job_count)++;
+        job_slots[index] = &mGpuCalcObjDRC;
+    }
+
+    mCriticalSection.lock();
+    for (sead::OffsetList<RenderObjRenderMgr>::iterator itr = mRenderMgr.begin(),
+         itr_end = mRenderMgr.end();
+         itr != itr_end;
+         ++itr)
+    {
+        decomp::call<void>(kRenderObjParallelExecuterAppend, parallel, &*itr);
+    }
+    mCriticalSection.unlock();
+
+    decomp::call<void>(kRenderObjParallelExecuterRun, parallel);
+
+    const u32 mii_central_mgr = decomp::be32(kMiiCentralMgrInstance);
+    if (mii_central_mgr != 0)
+        decomp::call<void>(kMiiModelGpuInitializerCalc,
+                             mii_central_mgr + kMiiCentralMgrModelGpuInitializerOff);
+
+    decomp::call<void>(kOSMemoryBarrier);
 }
