@@ -21,6 +21,7 @@ ActorPtrCache::~ActorPtrCache()
     mActorPtrArray.freeBuffer();
 }
 
+// Address: 0x0200A300
 ActorPtrCache::iterator ActorPtrCache::find(ActorFindFunc* io_find_func, iterator it_begin) const
 {
     // SEAD_ASSERT_MSG(io_find_func != nullptr, "io_find_func must be valid(%08x).", uintptr(io_find_func));
