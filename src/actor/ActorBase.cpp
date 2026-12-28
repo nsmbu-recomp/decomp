@@ -18,34 +18,29 @@ void ActorBase::removeChild(ActorBase* p_child)
     p_child->mParent = nullptr;
 }
 
+// Address: 0x02002CE0
 ActorBase::ActorBase(const ActorCreateParam& param)
-    : mpActorHeap(sead::HeapMgr::instance()->getCurrentHeap())
+    : mActorHeap(sead::HeapMgr::instance()->getCurrentHeap())
     , mActorUniqueID(ActorMgr::instance()->mActorCreateID)
-    , mpActorProfile(param.p_profile)
-    , mCreateImmediately(ActorMgr::instance()->mActorCreateImmediately)
-    , _d(param._28 != nullptr)
+    , mActorProfile(param.profile)
+    , mCreatedImmediately(ActorMgr::instance()->mActorCreateImmediately)
+    , mIsMapActor(param._28 != nullptr)
     , mIsActive(false)
     , mDeleteRequestFlag(false)
     , mParam0(param.param_0)
     , mParam1(param.param_1)
     , mParamEx(param.param_ex_1)
-  //, mChildList()
-  //, mChildNode()
-    , mpParent(ActorMgr::instance()->getActorPtr(param.parent_id))
-  //, mExecuteNode()
-  //, mDrawNode()
-  //, mFlag()
+    , mParent(ActorMgr::instance()->getActorPtr(param.parent_id))
 {
     mChildList.initOffset(offsetof(ActorBase, mChildNode));
 
-    if (mpParent != nullptr)
+    if (mParent != nullptr)
     {
-        mpParent->mChildList.pushBack(this);
+        mParent->mChildList.pushBack(this);
     }
-    else
+    else if (param.parent_id.isValid())
     {
-        if (param.parent_id.isValid())
-            mDeleteRequestFlag = true;
+        mDeleteRequestFlag = true;
     }
 }
 
