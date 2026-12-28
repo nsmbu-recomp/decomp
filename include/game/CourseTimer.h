@@ -13,6 +13,9 @@ class CourseTimer
     // SingletonDisposer_::vtbl                     Address: 0x100B74B8
     SEAD_SINGLETON_DISPOSER(CourseTimer)
 
+    // Address: 0x024C1248
+    CourseTimer();
+
 public:
     void onStopTimer(s32 player_no)
     {

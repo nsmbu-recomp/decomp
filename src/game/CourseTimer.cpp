@@ -22,8 +22,21 @@ constexpr u32 kCourseTimerStaticDisposerEa = 0x101D15F8u;
 constexpr u32 kCourseTimerSInstanceEa = 0x101D15F4u;
 constexpr u32 kSeadIDisposerDtor = 0x02A0A384u;
 constexpr u32 kOperatorDelete = 0x029F1748u;
+constexpr u32 kOperatorNewBare = 0x029F1594u;
 
 }  // namespace
+
+// Clears course-timer state after the singleton disposer subobject is constructed.
+// Address: 0x024C1248
+CourseTimer::CourseTimer()
+{
+    mFreezeTime = 0u;
+    mTime = 0u;
+    mBeginTime = 0u;
+    mIsHurryUp = false;
+    mStopTimerInfo.makeAllZero();
+    mBonusTime = 0u;
+}
 
 // Address: 0x024C12C4
 CourseTimer* CourseTimer::createInstance(sead::Heap* heap)
