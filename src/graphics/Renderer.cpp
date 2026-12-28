@@ -23,6 +23,7 @@ Renderer::~Renderer()
 {
 }
 
+// Address: 0x024FA748
 void Renderer::setViewBoundBox(const sead::BoundBox2f& box)
 {
     mViewBoundBox.setMin(box.getMin());
