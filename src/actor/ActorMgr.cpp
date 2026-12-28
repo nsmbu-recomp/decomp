@@ -159,6 +159,7 @@ void ActorMgr::pushExecuteAndDrawList_(ActorBase* p_actor)
     }
 }
 
+// Address: 0x02009590
 bool ActorMgr::deleteNotRequested_(ActorBase* p_actor)
 {
     return !p_actor->isRequestedDelete();
