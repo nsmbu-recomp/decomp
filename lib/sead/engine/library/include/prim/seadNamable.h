@@ -5,6 +5,8 @@
 
 namespace sead {
 
+class TaskMgr;
+
 class INamable
 {
 public:
@@ -29,6 +31,10 @@ public:
     }
 
 private:
+    friend class TaskMgr;
+
+    void syncNameStringTopFrom_(const INamable& src);
+
     SafeString mINamableName;
 };
 #ifdef cafe

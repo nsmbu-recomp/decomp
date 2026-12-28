@@ -1,7 +1,6 @@
 #include <basis/seadNew.h>
 #include <framework/cafe/seadGameFrameworkCafe.h>
 #include <framework/seadDualScreenMethodTreeMgr.h>
-#include <framework/seadProcessMeter.h>
 #include <framework/seadTaskMgr.h>
 #include <gfx/cafe/seadFrameBufferCafe.h>
 #include <gfx/cafe/seadGraphicsCafe.h>
@@ -23,6 +22,7 @@ void GameFrameworkCafe::initialize(const InitializeArg& arg)
     GameFramework::initialize(arg);
 }
 
+// Address: 0x02A0224C
 GameFrameworkCafe::GameFrameworkCafe(const CreateArg& arg)
     : GameFramework()
     , mArg(arg)
@@ -41,24 +41,26 @@ GameFrameworkCafe::~GameFrameworkCafe()
 {
 }
 
-void GameFrameworkCafe::initializeGraphicsSystem(
-    Heap* heap, s32 argc, char** argv,
-    const Vector2f& tv_virtual_fb_size, const Vector2f& drc_virtual_fb_size,
-    Heap* heap_for_display_buffer
+// Address: 0x02A02464
+void sead::GameFrameworkCafe::initializeGraphicsSystem(
+    sead::Heap* heap, s32 argc, char** argv,
+    const sead::Vector2f& tv_virtual_fb_size, const sead::Vector2f& drc_virtual_fb_size,
+    sead::Heap* heap_for_display_buffer
 )
 {
     mCommandBuffer = heap->alloc(mArg.cmd_buf_size, GX2_DEFAULT_BUFFER_ALIGNMENT);
 
     u32 init_attribs[] = {
-        GX2_INIT_ATTRIB_CB_BASE, (u32)mCommandBuffer,
+        GX2_INIT_ATTRIB_CB_BASE, static_cast<u32>(reinterpret_cast<uintptr_t>(mCommandBuffer)),
         GX2_INIT_ATTRIB_CB_SIZE, mArg.cmd_buf_size,
-        GX2_INIT_ATTRIB_ARGC, (u32)argc,
-        GX2_INIT_ATTRIB_ARGV, (u32)argv,
+        GX2_INIT_ATTRIB_ARGC, static_cast<u32>(argc),
+        GX2_INIT_ATTRIB_ARGV, static_cast<u32>(reinterpret_cast<uintptr_t>(argv)),
         GX2_INIT_ATTRIB_NULL
     };
     GX2Init(init_attribs);
 
-    Graphics::setInstance(new (heap) GraphicsCafe());
+    GraphicsCafe* const graphics_cafe = new (heap) GraphicsCafe();
+    Graphics::setInstance(graphics_cafe);
     Graphics::instance()->initialize();
 
     GX2ContextState* context_state = (GX2ContextState*)heap->alloc(sizeof(GX2ContextState), GX2_CONTEXT_STATE_ALIGNMENT);
@@ -139,10 +141,12 @@ void GameFrameworkCafe::initializeGraphicsSystem(
     // IMDisableDim();
 }
 
+// Address: 0x02A03938
 void GameFrameworkCafe::initRun_(Heap*)
 {
 }
 
+// Address: 0x02A02EB4
 void GameFrameworkCafe::runImpl_()
 {
     waitStartDisplayLoop_();
@@ -150,6 +154,7 @@ void GameFrameworkCafe::runImpl_()
     mainLoop_();
 }
 
+// Address: 0x02A02F0C
 MethodTreeMgr* GameFrameworkCafe::createMethodTreeMgr_(Heap* heap)
 {
     DualScreenMethodTreeMgr* mgr = new (heap) DualScreenMethodTreeMgr();
@@ -157,12 +162,14 @@ MethodTreeMgr* GameFrameworkCafe::createMethodTreeMgr_(Heap* heap)
     return mgr;
 }
 
+// Address: 0x02A02F48
 void GameFrameworkCafe::mainLoop_()
 {
     while (true)
         procFrame_();
 }
 
+// Address: 0x02A02F74
 void GameFrameworkCafe::gpuMesureEnd_()
 {
     DCInvalidateRange(mGpuCounters, cGpuCounterSize);
@@ -172,59 +179,44 @@ void GameFrameworkCafe::gpuMesureEnd_()
     s32 idx_drc_draw_begin = mDrawOrder == cDrawOrder_TV_DRC ? cGpuCounter_DRCDrawBegin : cGpuCounter_TVDrawBegin;
     s32 idx_drc_draw_end = mDrawOrder == cDrawOrder_TV_DRC ? cGpuCounter_DRCDrawEnd : cGpuCounter_TVDrawEnd;
 
-    TickSpan pre_tv_draw_span(GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin]) - mLastFrameBegin.toU64());
+    TickSpan pre_tv_draw_span(static_cast<s64>(GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin]) - mLastFrameBegin.toU64()));
     TickTime tv_draw_begin_time = mLastFrameBegin + pre_tv_draw_span;
     mGPUMeter.measureBegin(tv_draw_begin_time);
 
-    TickSpan tv_draw_span(GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_end]) - GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin]));
+    TickSpan tv_draw_span(static_cast<s64>(GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_end]) - GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin])));
     TickTime tv_draw_end_time = tv_draw_begin_time + tv_draw_span;
     mGPUMeter.measureEnd(tv_draw_end_time);
 
-    TickSpan pre_drc_draw_span(GX2GPUTimeToCPUTime(mGpuCounters[idx_drc_draw_begin]) - GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin]));
+    TickSpan pre_drc_draw_span(static_cast<s64>(GX2GPUTimeToCPUTime(mGpuCounters[idx_drc_draw_begin]) - GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin])));
     TickTime drc_draw_begin_time = tv_draw_begin_time + pre_drc_draw_span;
     mGPUMeter.measureBegin(drc_draw_begin_time);
 
-    TickSpan drc_draw_span(GX2GPUTimeToCPUTime(mGpuCounters[idx_drc_draw_end]) - GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin]));
+    TickSpan drc_draw_span(static_cast<s64>(GX2GPUTimeToCPUTime(mGpuCounters[idx_drc_draw_end]) - GX2GPUTimeToCPUTime(mGpuCounters[idx_tv_draw_begin])));
     TickTime drc_draw_end_time = tv_draw_begin_time + drc_draw_span;
     mGPUMeter.measureEnd(drc_draw_end_time);
 }
 
-void GameFrameworkCafe::procFrame_()
+// Address: 0x02A031A0
+void sead::GameFrameworkCafe::procFrame_()
 {
-    bool draw = true;
-    if (mFlag.isOnBit(0) && !mFlag.isOnBit(1))
-        draw = false;
-
-    if (draw && ProcessMeter::instance() != nullptr)
-        ProcessMeter::instance()->measureBeginFrame();
-
-    bool swap_buffer;
-
     Graphics::instance()->lockDrawContext();
     {
-        // End calculation of the previous frame & draw it
         mTaskMgr->afterCalc();
         procDraw_();
-
-        // Begin calculation of the next frame
         procCalc_();
-
         procReset_();
 
-        swap_buffer = true;
+        bool swap_and_gpu_measure = true;
         if (mFlag.isOnBit(0) && mFlag.isOnBit(1))
-            swap_buffer = false;
+            swap_and_gpu_measure = false;
 
-        if (swap_buffer)
+        if (swap_and_gpu_measure)
         {
             swapBuffer_();
             gpuMesureEnd_();
         }
     }
     Graphics::instance()->unlockDrawContext();
-
-    if (swap_buffer && ProcessMeter::instance() != nullptr)
-        ProcessMeter::instance()->measureEndFrame();
 
     mFrameSpan = mLastFrameBegin.diffToNow();
     mLastFrameBegin.setNow();
@@ -238,7 +230,8 @@ void GameFrameworkCafe::procFrame_()
     waitForNextFrame_();
 }
 
-void GameFrameworkCafe::procDraw_()
+// Address: 0x02A0358C
+void sead::GameFrameworkCafe::procDraw_()
 {
     if (mFlag.isOnBit(0) && !mFlag.isOnBit(1))
         return;
@@ -284,7 +277,8 @@ void GameFrameworkCafe::procDraw_()
     mDrawMeter.measureEnd();
 }
 
-void GameFrameworkCafe::drawTV_()
+// Address: 0x02A032C8
+void sead::GameFrameworkCafe::drawTV_()
 {
     DualScreenMethodTreeMgr* method_tree_mgr = DynamicCast<DualScreenMethodTreeMgr>(mMethodTreeMgr);
 
@@ -300,7 +294,8 @@ void GameFrameworkCafe::drawTV_()
     GX2SampleBottomGPUCycle(&(mGpuCounters[cGpuCounter_TVDrawEnd]));
 }
 
-void GameFrameworkCafe::drawDRC_()
+// Address: 0x02A03394
+void sead::GameFrameworkCafe::drawDRC_()
 {
     DualScreenMethodTreeMgr* method_tree_mgr = DynamicCast<DualScreenMethodTreeMgr>(mMethodTreeMgr);
 
@@ -316,19 +311,17 @@ void GameFrameworkCafe::drawDRC_()
     GX2SampleBottomGPUCycle(&(mGpuCounters[cGpuCounter_DRCDrawEnd]));
 }
 
-void GameFrameworkCafe::procCalc_()
+// Address: 0x02A036B8
+void sead::GameFrameworkCafe::procCalc_()
 {
-    mCalcMeter.measureBegin();
-    {
-        mTaskMgr->beforeCalc();
+    mTaskMgr->beforeCalc();
 
-        DualScreenMethodTreeMgr* method_tree_mgr = DynamicCast<DualScreenMethodTreeMgr>(mMethodTreeMgr);
-        method_tree_mgr->calc();
-    }
-    mCalcMeter.measureEnd();
+    DualScreenMethodTreeMgr* method_tree_mgr = DynamicCast<DualScreenMethodTreeMgr>(mMethodTreeMgr);
+    method_tree_mgr->calc();
 }
 
-void GameFrameworkCafe::waitForNextFrame_()
+// Address: 0x02A03748
+void sead::GameFrameworkCafe::waitForNextFrame_()
 {
     if (mArg.wait_vblank)
     {
@@ -343,7 +336,8 @@ void GameFrameworkCafe::waitForNextFrame_()
     }
 }
 
-void GameFrameworkCafe::swapBuffer_()
+// Address: 0x02A03798
+void sead::GameFrameworkCafe::swapBuffer_()
 {
     if (mFlag.isOnBit(0) && mFlag.isOnBit(1))
         return;
@@ -378,7 +372,8 @@ void GameFrameworkCafe::swapBuffer_()
     GX2DrawDone();
 }
 
-void GameFrameworkCafe::copyToTV_()
+// Address: 0x02A03464
+void sead::GameFrameworkCafe::copyToTV_()
 {
     if (mFrameBuffer == nullptr)
     {
@@ -394,7 +389,8 @@ void GameFrameworkCafe::copyToTV_()
     GX2SetContextState(GraphicsCafe::instance()->getGX2ContextState());
 }
 
-void GameFrameworkCafe::copyToDRC_()
+// Address: 0x02A034F8
+void sead::GameFrameworkCafe::copyToDRC_()
 {
     if (mFrameBufferDRC == nullptr)
     {
@@ -410,7 +406,8 @@ void GameFrameworkCafe::copyToDRC_()
     GX2SetContextState(GraphicsCafe::instance()->getGX2ContextState());
 }
 
-void GameFrameworkCafe::clearFrameBuffers_(s32 method_type)
+// Address: 0x02A0387C
+void sead::GameFrameworkCafe::clearFrameBuffers_(s32 method_type)
 {
     FrameBuffer* fb = getMethodFrameBuffer(method_type);
     if (fb != nullptr)
@@ -427,6 +424,7 @@ void GameFrameworkCafe::setVBlankWaitInterval(u32 wait_vblank)
     GX2SetSwapInterval(mArg.wait_vblank);
 }
 
+// Address: 0x02A02D64
 FrameBuffer* GameFrameworkCafe::getMethodFrameBuffer(s32 method_type) const
 {
     switch (method_type)

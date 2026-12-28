@@ -1,6 +1,7 @@
 #pragma once
 
 #include <container/seadOffsetList.h>
+#include <framework/seadProcessMeterBar.h>
 #include <framework/seadTaskMgr.h>
 #include <gfx/seadCamera.h>
 #include <gfx/seadProjection.h>
@@ -70,7 +71,7 @@ public:
     void calcDL();
 
     // Address: 0x024E0FEC
-    void calcParallelExec();
+    void calcParallelExec(sead::ProcessMeterBarBase* meter);
 
     // Address: 0x024E1260
     void removeRenderMgr(RenderObjRenderMgr* render_mgr);

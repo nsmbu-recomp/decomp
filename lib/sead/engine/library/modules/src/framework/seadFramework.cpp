@@ -68,6 +68,7 @@ void Framework::initialize(const InitializeArg& arg)
     CoreInfo::configure();
 }
 
+// Address: 0x029FF098
 void Framework::run(Heap* heap, const TaskBase::CreateArg& root_create_arg, const RunArg& run_arg)
 {
     initRun_(heap);
@@ -93,7 +94,8 @@ void Framework::createSystemTasks(TaskBase* root_task, const CreateSystemTaskArg
 {
 }
 
-void Framework::procReset_()
+// Address: 0x029FF1D8
+void sead::Framework::procReset_()
 {
     if (mReserveReset)
     {

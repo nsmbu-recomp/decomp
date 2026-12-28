@@ -73,6 +73,12 @@ public:
     void detachAll();
     void lock_();
     void unlock_();
+    void callRecursive_();
+
+    // Address: 0x029FF490
+    void pushBackChild_(MethodTreeNode* child);
+    // Address: 0x029FF50C
+    void pushFrontChild_(MethodTreeNode* child);
 
     void call();
 

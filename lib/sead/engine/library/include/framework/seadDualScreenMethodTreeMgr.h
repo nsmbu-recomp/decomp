@@ -19,6 +19,7 @@ public:
     };
 
 public:
+    // Address: 0x029FC8BC
     DualScreenMethodTreeMgr();
     virtual ~DualScreenMethodTreeMgr();
 
@@ -42,13 +43,20 @@ public:
         mAppDrawScreen = screen;
     }
 
+    // Address: 0x029FD520
     void attachMethod(s32, MethodTreeNode*) override;
+    // Address: 0x029FD620
     MethodTreeNode* getRootMethodTreeNode(s32) override;
+    // Address: 0x029FD6F8
     void pauseAll(bool) override;
+    // Address: 0x029FD890
     void pauseAppCalc(bool) override;
 
+    // Address: 0x029FD93C
     void calc();
+    // Address: 0x029FD944
     void drawTop();
+    // Address: 0x029FD94C
     void drawBtm();
 
 protected:

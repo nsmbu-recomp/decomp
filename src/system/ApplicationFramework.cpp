@@ -20,17 +20,31 @@
 #include <nn/boss.h>
 #include <nn/ffl.h>
 
+// Address: 0x029C4DB4
 ApplicationFramework::ApplicationFramework(const CreateArg& arg)
     : sead::GameFrameworkCafe(arg)
     , mFirstSwapDone(false)
-    , _38C(1)
-    , _390(0)
+    , mProcCalcRate(1)
+    , mProcCalcRateCounter(0)
     , mProcUIStatus(PROCUI_STATUS_FOREGROUND)
 {
 }
 
+extern "C" void IMEnableDim(void);
+extern "C" void IMDisableDim(void);
+extern "C" void OSSavesDone_ReadyToRelease(void);
+extern "C" void WPADSetAutoSleepTime(s32 minutes);
+extern "C" void WPADResetAutoSleepTimeCount(s32 channel);
+
+u8& applicationFrameworkDimEnableFlag()
+{
+    return *reinterpret_cast<u8*>(static_cast<uintptr_t>(0x101E7D30u));
+}
+
 namespace {
 
+// ProcUI save callback: wait until SaveMgr is idle, then tell coreinit saves may release.
+// Address: 0x029C4EB8
 void ProcUISaveCallback()
 {
     SaveMgr* save_mgr = SaveMgr::instance();
@@ -45,6 +59,7 @@ void ProcUISaveCallback()
 
 }
 
+// Address: 0x029C4F74
 void ApplicationFramework::run(sead::Heap* heap, const sead::TaskBase::CreateArg& root_create_arg, const RunArg& run_arg)
 {
     ProcUIInit(ProcUISaveCallback);
@@ -56,9 +71,41 @@ void ApplicationFramework::createProcessMeter(sead::TaskBase* root_task)
     sead::GameFramework::createProcessMeter(root_task);
 }
 
+// Address: 0x029C4DA8
+bool ApplicationFramework::isDimEnable()
+{
+    return applicationFrameworkDimEnableFlag() != 0;
+}
+
+// Address: 0x029C4D34
+void ApplicationFramework::setDimEnable(bool enable)
+{
+    u8& dim_flag = applicationFrameworkDimEnableFlag();
+    const u8 enable_byte = static_cast<u8>(enable);
+
+    if (dim_flag == enable_byte)
+        return;
+
+    if (enable)
+    {
+        IMEnableDim();
+        WPADSetAutoSleepTime(5);
+        WPADResetAutoSleepTimeCount(0);
+    }
+    else
+    {
+        IMDisableDim();
+        WPADSetAutoSleepTime(0);
+    }
+
+    dim_flag = enable_byte;
+}
+
+// Address: 0x029C4FE4
 void ApplicationFramework::procDraw_()
 {
-    sead::DualScreenMethodTreeMgr* method_tree_mgr = sead::DynamicCast<sead::DualScreenMethodTreeMgr>(getMethodTreeMgr());
+    sead::DualScreenMethodTreeMgr* method_tree_mgr =
+        sead::DynamicCast<sead::DualScreenMethodTreeMgr>(getMethodTreeMgr());
 
     GX2SampleTopGPUCycle(&(mGpuCounters[cGpuCounter_TVDrawBegin]));
     {
@@ -69,9 +116,7 @@ void ApplicationFramework::procDraw_()
     }
     GX2SampleBottomGPUCycle(&(mGpuCounters[cGpuCounter_TVDrawEnd]));
 
-    if (!isScreenShotBusy())
-    {
-    }
+    isScreenShotBusy();
 
     GX2SampleTopGPUCycle(&(mGpuCounters[cGpuCounter_DRCDrawBegin]));
     {
@@ -82,14 +127,13 @@ void ApplicationFramework::procDraw_()
     }
     GX2SampleBottomGPUCycle(&(mGpuCounters[cGpuCounter_DRCDrawEnd]));
 
-    if (!isScreenShotBusy())
-    {
-    }
+    isScreenShotBusy();
 
     GX2SetContextState(sead::GraphicsCafe::instance()->getGX2ContextState());
     GX2Flush();
 }
 
+// Address: 0x029C5104
 void ApplicationFramework::calc_()
 {
     GX2DrawDone();
@@ -106,15 +150,13 @@ void ApplicationFramework::calc_()
 
     GX2SetContextState(sead::GraphicsCafe::instance()->getGX2ContextState());
 
-    // IDEK WTF
-    bool post_draw_default_drc = false;
-
     if (mFrameBufferDRC != nullptr)
     {
         mFrameBufferDRC->copyToDisplayBuffer(mDisplayBufferDRC);
         mFrameBufferDRC = nullptr;
 
-        post_draw_default_drc = true;
+        if (mDefaultFrameBufferDRC != nullptr)
+            mDefaultFrameBufferDRC->copyToDisplayBuffer(mDisplayBufferDRC);
     }
     else if (mDefaultFrameBufferDRC != nullptr)
     {
@@ -127,13 +169,8 @@ void ApplicationFramework::calc_()
         }
         else
         {
-            post_draw_default_drc = true;
+            mDefaultFrameBufferDRC->copyToDisplayBuffer(mDisplayBufferDRC);
         }
-    }
-
-    if (post_draw_default_drc && mDefaultFrameBufferDRC != nullptr)
-    {
-        mDefaultFrameBufferDRC->copyToDisplayBuffer(mDisplayBufferDRC);
     }
 
     GX2SetContextState(sead::GraphicsCafe::instance()->getGX2ContextState());
@@ -145,16 +182,17 @@ void ApplicationFramework::calc_()
 
     sead::Graphics::instance()->lockDrawContext();
     {
-        layer_mgr->calcParallelExec();
+        layer_mgr->calcParallelExec(&mLayerMgrCalcMeter);
     }
     sead::Graphics::instance()->unlockDrawContext();
 }
 
+// Address: 0x029C52CC
 void ApplicationFramework::procCalc_()
 {
     LayerMgr* layer_mgr = LayerMgr::instance();
 
-    if (_38C > 0)
+    if (mProcCalcRate > 0)
     {
         if (layer_mgr != nullptr)
             layer_mgr->clearRenderMgr();
@@ -162,15 +200,15 @@ void ApplicationFramework::procCalc_()
         sead::GameFrameworkCafe::procCalc_();
 
         sead::MethodTreeNode* app_calc_node = getMethodTreeMgr()->getRootMethodTreeNode(1);
-        for (s32 i = 1; i < _38C; i++)
+        for (s32 i = 1; i < mProcCalcRate; i++)
             app_calc_node->call();
     }
     else
     {
-        s32 v = _390 + 1;
-        if (v < -_38C)
+        s32 v = mProcCalcRateCounter + 1;
+        if (v < -mProcCalcRate)
         {
-            _390 = v;
+            mProcCalcRateCounter = v;
             return;
         }
 
@@ -179,7 +217,7 @@ void ApplicationFramework::procCalc_()
 
         sead::GameFrameworkCafe::procCalc_();
 
-        _390 = 0;
+        mProcCalcRateCounter = 0;
     }
 
     if (layer_mgr != nullptr)
@@ -189,6 +227,7 @@ void ApplicationFramework::procCalc_()
     }
 }
 
+// Address: 0x029C53F8
 void ApplicationFramework::swapBuffer_()
 {
     if (!mFirstSwapDone && mDisplayState == cDisplayState_Show)
@@ -277,6 +316,7 @@ void ApplicationFramework::swapBuffer_()
     }
 }
 
+// Address: 0x029C5604
 void ApplicationFramework::waitStartDisplayLoop_()
 {
     sead::TickSpan tick_span_10_msec = sead::TickSpan::makeFromMilliSeconds(10);

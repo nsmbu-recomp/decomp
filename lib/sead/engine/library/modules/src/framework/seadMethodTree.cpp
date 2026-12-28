@@ -1,4 +1,5 @@
 #include <framework/seadMethodTree.h>
+#include <prim/seadDelegate.h>
 #include <thread/seadCriticalSection.h>
 
 namespace sead {
@@ -42,6 +43,55 @@ void MethodTreeNode::unlock_()
 {
     if (mCriticalSection != nullptr)
         mCriticalSection->unlock();
+}
+
+// Address: 0x029FF490
+void MethodTreeNode::pushBackChild_(MethodTreeNode* child)
+{
+    lock_();
+    child->detachSubTree();
+
+    child->mCriticalSection = mCriticalSection;
+    if (MethodTreeNode* sub = child->getChild())
+        sub->attachMutexRec_(mCriticalSection);
+
+    pushBackChild(child);
+    unlock_();
+}
+
+// Address: 0x029FF50C
+void MethodTreeNode::pushFrontChild_(MethodTreeNode* child)
+{
+    lock_();
+    child->detachSubTree();
+
+    child->mCriticalSection = mCriticalSection;
+    if (MethodTreeNode* sub = child->getChild())
+        sub->attachMutexRec_(mCriticalSection);
+
+    pushFrontChild(child);
+    unlock_();
+}
+
+// Address: 0x029FF588
+void MethodTreeNode::callRecursive_()
+{
+    if (mPauseFlag.isOff(cPause_Self))
+        reinterpret_cast<IDelegate*>(static_cast<void*>(&mDelegateHolder))->invoke();
+
+    if (mPauseFlag.isOff(cPause_Child))
+    {
+        for (MethodTreeNode* child = getChild(); child != nullptr; child = child->getNext())
+            child->callRecursive_();
+    }
+}
+
+// Address: 0x029FF618
+void MethodTreeNode::call()
+{
+    lock_();
+    callRecursive_();
+    unlock_();
 }
 
 } // namespace sead

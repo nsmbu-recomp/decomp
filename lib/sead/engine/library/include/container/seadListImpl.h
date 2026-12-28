@@ -26,6 +26,11 @@ public:
 
     bool isLinked() const { return mNext || mPrev; }
 
+    void unlink()
+    {
+        erase_();
+    }
+
 private:
     void init_()
     {
