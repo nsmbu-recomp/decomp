@@ -15,6 +15,7 @@ ActorPtrCache::ActorPtrCache(sead::Heap* heap, s32 i_max_actor_num)
     mLiveActorEnd = &mActorPtrArray[0];
 }
 
+// Address: 0x0200A278
 ActorPtrCache::~ActorPtrCache()
 {
     mActorPtrArray.freeBuffer();
