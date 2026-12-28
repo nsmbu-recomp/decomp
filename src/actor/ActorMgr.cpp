@@ -119,6 +119,7 @@ void ActorMgr::doDelete_(ActorBase* p_actor)
         delete_(&(*itr));
 }
 
+// Address: 0x0200940C
 void ActorMgr::pushExecuteAndDrawList_(ActorBase* p_actor)
 {
     s32 profile_id = p_actor->getProfileID();
