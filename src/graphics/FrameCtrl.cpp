@@ -11,6 +11,7 @@ FrameCtrl::FrameCtrl()
 {
 }
 
+// Address: 0x024DEEAC
 void FrameCtrl::reset()
 {
     if (mRate >= 0.0f)
