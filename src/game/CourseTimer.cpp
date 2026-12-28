@@ -17,6 +17,12 @@ constexpr u32 kHurryUpSecondsThreshold = 0x64u;
 constexpr u32 kHurryUpSwitchFlag = 0x10u;
 constexpr u32 kCourseTimerMaxTimeUnitsEa = 0x10209568u;
 
+constexpr u32 kCourseTimerSingletonDisposerVtbl = 0x100B74B8u;
+constexpr u32 kCourseTimerStaticDisposerEa = 0x101D15F8u;
+constexpr u32 kCourseTimerSInstanceEa = 0x101D15F4u;
+constexpr u32 kSeadIDisposerDtor = 0x02A0A384u;
+constexpr u32 kOperatorDelete = 0x029F1748u;
+
 }  // namespace
 
 // Address: 0x024C1344
@@ -125,4 +131,31 @@ void CourseTimer::addTimeLimitSeconds(u32 seconds)
         mTime = max_units;
 
     checkHurryUp();
+}
+
+// Restores the CourseTimer singleton-disposer vtable. When this is the live static
+// disposer, clears that slot and sInstance without running ~CourseTimer. Then runs
+// the IDisposer base destructor and frees the disposer object when destroy-flag
+// bit 0 is set. A null this returns immediately.
+// Address: 0x024C15C8
+CourseTimer::SingletonDisposer_::~SingletonDisposer_()
+{
+    const uintptr_t self = static_cast<uintptr_t>(decomp::guest_gpr(3));
+    const u32 destroy_flag = decomp::guest_gpr(4);
+
+    if (self == 0u)
+        return;
+
+    decomp::be32(self + 0xCu) = kCourseTimerSingletonDisposerVtbl;
+
+    if (self == static_cast<uintptr_t>(decomp::be32(kCourseTimerStaticDisposerEa)))
+    {
+        decomp::be32(kCourseTimerStaticDisposerEa) = 0u;
+        decomp::be32(kCourseTimerSInstanceEa) = 0u;
+    }
+
+    decomp::call<void>(kSeadIDisposerDtor, reinterpret_cast<void*>(self), 0);
+
+    if ((destroy_flag & 1u) != 0u)
+        decomp::call<void>(kOperatorDelete, reinterpret_cast<void*>(self));
 }
