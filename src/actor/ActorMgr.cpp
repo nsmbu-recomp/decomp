@@ -98,6 +98,7 @@ ActorBase::MainState ActorMgr::doCreate_(ActorBase* p_actor)
     return create_state;
 }
 
+// Address: 0x0200932C
 void ActorMgr::delete_(ActorBase* p_actor)
 {
     p_actor->deleteRequest();
