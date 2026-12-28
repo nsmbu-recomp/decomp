@@ -16,6 +16,7 @@
 
 namespace sead {
 
+// Address: 0x02A0099C
 bool TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
 {
     ScopedLock<CriticalSection> lock(&mCriticalSection);
@@ -27,40 +28,27 @@ bool TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
     switch (state)
     {
     case TaskBase::cPrepare:
-        if (curr_state == TaskBase::cCreated)
+        if (curr_state != TaskBase::cCreated)
+            return false;
+
+        task->mState = TaskBase::cPrepare;
+        appendToList_(mPrepareList, task);
+
+        if (mPrepareThread != nullptr)
         {
-            task->mState = TaskBase::cPrepare;
-            appendToList_(mPrepareList, task);
-
-            if (mPrepareThread != nullptr)
-            {
-                if (mPrepareThread->sendMessage(1, MessageQueue::cNoBlock))
-                    return true;
-
-                else
-                {
-                    SEAD_ASSERT_MSG(false, "failed to wakeup prepare thread for[%s]", task->getName().cstr());
-                    return false;
-                }
-            }
-            else
-            {
-                return true;
-            }
+            if (!mPrepareThread->sendMessage(1, MessageQueue::cNoBlock))
+                return false;
         }
 
-        SEAD_ASSERT_MSG(false, "err");
-        return false;
+        return true;
 
     case TaskBase::cPrepareDone:
-        SEAD_ASSERT(curr_state == TaskBase::cPrepare);
         task->mState = TaskBase::cPrepareDone;
         task->mTaskListNode.erase();
 
         return true;
 
     case TaskBase::cRunning:
-        SEAD_ASSERT(curr_state == TaskBase::cPrepareDone);
         task->mState = TaskBase::cRunning;
         task->mTaskListNode.erase();
         appendToList_(mActiveList, task);
@@ -78,18 +66,14 @@ bool TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
         return true;
 
     case TaskBase::cDestroyable:
-        if (curr_state == TaskBase::cRunning)
-        {
-            task->mState = TaskBase::cDestroyable;
-            task->detachCalcDraw();
-            appendToList_(mDestroyableList, task);
+        if (curr_state != TaskBase::cRunning)
+            return false;
 
-            return true;
-        }
-        else
-        {
-            break;
-        }
+        task->mState = TaskBase::cDestroyable;
+        task->detachCalcDraw();
+        appendToList_(mDestroyableList, task);
+
+        return true;
 
     case TaskBase::cDead:
         task->exit();
@@ -98,16 +82,9 @@ bool TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
 
         return true;
 
-    case TaskBase::cCreated:
-        SEAD_ASSERT_MSG(false, "Cannot Change State to cCreated\n");
-        break;
-
-    case TaskBase::cSleep: // ?
     default:
-        SEAD_ASSERT_MSG(false, "Unknown State %d\n", (s32)state);
+        return false;
     }
-
-    return false;
 }
 
 void TaskMgr::destroyTaskSync(TaskBase* task)

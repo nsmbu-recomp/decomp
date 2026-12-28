@@ -175,6 +175,7 @@ public:
 private:
     bool doRequestCreateTask_(const TaskBase::CreateArg& arg, DelegateEvent<TaskBase*>::Slot* system_slot);
     void appendToList_(TaskBase::List& ls, TaskBase* task);
+    // Address: 0x02A0099C
     bool changeTaskState_(TaskBase* task, TaskBase::State state);
 
 public:
