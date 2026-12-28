@@ -136,6 +136,7 @@ bool ActorBase::preDelete_()
     return true;
 }
 
+// Address: 0x02002FB0
 ActorBase::Result ActorBase::doDelete_()
 {
     return cResult_Success;
