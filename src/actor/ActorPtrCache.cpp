@@ -2,6 +2,7 @@
 #include <actor/ActorFindFunc.h>
 #include <actor/ActorPtrCache.h>
 
+// Address: 0x0200A14C
 ActorPtrCache::ActorPtrCache(sead::Heap* heap, s32 i_max_actor_num)
     : mActorPtrArray()
     , mEmptyHeadIndex(0)
@@ -9,12 +10,7 @@ ActorPtrCache::ActorPtrCache(sead::Heap* heap, s32 i_max_actor_num)
     , mNextCreateIndex(1)
     , mCreateIndexOverflow(false)
 {
-    // SEAD_ASSERT(i_max_actor_num > 0);
-
-    // SEAD_ASSERT(mActorPtrArray.isBufferReady() == false);
     mActorPtrArray.tryAllocBuffer(i_max_actor_num, heap);
-    // SEAD_ASSERT(mActorPtrArray.isBufferReady());
-
     mActorPtrArray.fill(nullptr);
     mLiveActorEnd = &mActorPtrArray[0];
 }
