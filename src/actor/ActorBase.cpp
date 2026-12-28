@@ -44,6 +44,7 @@ ActorBase::ActorBase(const ActorCreateParam& param)
     }
 }
 
+// Address: 0x02002E68
 ActorBase::~ActorBase()
 {
     while (true)
@@ -55,8 +56,8 @@ ActorBase::~ActorBase()
         removeChild(p_child);
     }
 
-    if (mpParent != nullptr)
-        mpParent->removeChild(this);
+    if (mParent != nullptr)
+        mParent->removeChild(this);
 }
 
 // Address: 0x02002F7C
