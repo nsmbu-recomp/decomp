@@ -17,6 +17,7 @@ public:
     void pushBackSibling(TreeNode* n);
 // Address: 0x029F2568
     void pushBackChild(TreeNode* n);
+// Address: 0x029F25B8
     void pushFrontChild(TreeNode* n);
     void insertBeforeSelf(TreeNode* n);
     void insertAfterSelf(TreeNode* n);

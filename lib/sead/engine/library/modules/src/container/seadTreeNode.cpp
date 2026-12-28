@@ -41,6 +41,7 @@ void TreeNode::pushBackSibling(TreeNode* n)
     n->mParent = node->mParent;
 }
 
+// Address: 0x029F25B8
 void TreeNode::pushFrontChild(TreeNode* n)
 {
     n->detachSubTree();
