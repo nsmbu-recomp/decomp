@@ -354,10 +354,11 @@ ActorBase* ActorMgr::createImmediately(const ActorCreateParam& param, CreateOpti
     return nullptr;
 }
 
-ActorMgr::iterator ActorMgr::find(s32 i_profile_id, iterator pp_start) const
+// Address: 0x02009B6C
+ActorMgr::iterator ActorMgr::find(s32 i_profile_id, iterator it_begin) const
 {
     ActorProfileFindFunc func(i_profile_id);
-    return mActorPtrCache.find(&func, pp_start);
+    return mActorPtrCache.find(&func, it_begin);
 }
 
 u32 ActorMgr::count(s32 i_profile_id) const
