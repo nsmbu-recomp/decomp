@@ -23,6 +23,7 @@ void FrameCtrl::reset()
     mFlag.set(cFlag_StartFrame);
 }
 
+// Address: 0x024DEED4
 void FrameCtrl::setPlayMode(PlayMode mode)
 {
     switch (mode)
