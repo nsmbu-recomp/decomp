@@ -77,11 +77,35 @@ class ZoomHio
 public:
     // Address: 0x029B00D4
     ZoomHioData* getZoomHioData() const;
+
+private:
+    u8          mDisposer[0xC];
+    u32         _vtbl;
+    ZoomHioData mZoomHioData;
+    u32         mScrollBoundEa;
 };
+static_assert(sizeof(ZoomHio) == 0x1C, "ZoomHio size mismatch");
 
 class TrackingMgr : public ZoomHio
 {
 public:
+    struct Member
+    {
+        u32 _00[4];
+        u32 mCalcState;
+    };
+
+    // Per-frame scroll tracking: zoom from the bound, optional camera-frame tick,
+    // and countdown hold state. suppress_camera_frame_tick and scroll_info_flag
+    // gate the InputMgr tick and the non-tracking member update path.
+    // Address: 0x029AEC60
+    void calc(
+        const sead::BoundBox2f* scroll_bound,
+        s32 countdown_init,
+        u8 zoom_target_flag,
+        u32 suppress_camera_frame_tick,
+        u8 scroll_info_flag);
+
     // Address: 0x029AEB28
     f32 adjustZoomTarget(f32 zoom) const;
 
@@ -119,7 +143,21 @@ public:
     {
         return getZoomHioData()->getZoomShrinkLine(param_1);
     }
+
+private:
+    u8       mDirFlag;
+    u8       mAreaFlag;
+    u8       mFlag1E;
+    u8       mFlag1F;
+    u8       mFlag20;
+    u8       _pad[3];
+    f32      mZoom;
+    u32      mCameraFrameCount;
+    u32      mTrackCountdown;
+    u32      mTrackCountdownHold;
+    Member*  mMember;
 };
+static_assert(sizeof(TrackingMgr) == 0x38, "TrackingMgr size mismatch");
 
 class BgScrollMgr
 {
