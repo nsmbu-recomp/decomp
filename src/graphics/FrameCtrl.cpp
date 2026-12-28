@@ -35,6 +35,7 @@ void FrameCtrl::setPlayMode(PlayMode mode)
     }
 }
 
+// Address: 0x024DEF04
 void FrameCtrl::play()
 {
     {
