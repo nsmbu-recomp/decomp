@@ -5,6 +5,7 @@
 
 #include <heap/seadHeapMgr.h>
 
+// Address: 0x02002C80
 s32 ActorBase::getProfileID() const
 {
     return mpActorProfile->getID();
