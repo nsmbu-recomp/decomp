@@ -361,6 +361,7 @@ ActorMgr::iterator ActorMgr::find(s32 i_profile_id, iterator it_begin) const
     return mActorPtrCache.find(&func, it_begin);
 }
 
+// Address: 0x02009BA4
 u32 ActorMgr::count(s32 i_profile_id) const
 {
     ActorProfileFindFunc func(i_profile_id);
