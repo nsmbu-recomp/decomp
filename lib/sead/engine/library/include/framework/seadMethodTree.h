@@ -71,6 +71,7 @@ public:
 
     void attachMutexRec_(CriticalSection* m) const;
     void detachAll();
+// Address: 0x029FF410
     void lock_();
     void unlock_();
     void callRecursive_();
