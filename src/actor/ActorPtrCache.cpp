@@ -171,6 +171,7 @@ u32 ActorPtrCache::count(ActorFindFunc* io_find_func) const
     return count;
 }
 
+// Address: 0x0200A6AC
 void ActorPtrCache::forEach(ActorForEachCallback p_callback, ActorForEachParam param) const
 {
     for (iterator it = getActorBegin(); it != getActorEnd(); ++it)
