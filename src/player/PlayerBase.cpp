@@ -934,6 +934,7 @@ void PlayerBase::posMoveAnglePlayer(const sead::Vector3f& speed)
     posMove_(delta);
 }
 
+// Address: 0x028F4898
 void PlayerBase::calcPlayerSpeedXY()
 {
     if (mReductionSimpleMoveTimer != 0)
