@@ -113,6 +113,7 @@ void ActorBase::finalUpdate_()
 {
 }
 
+// Address: 0x02002F98
 bool ActorBase::preDraw_()
 {
     return true;
