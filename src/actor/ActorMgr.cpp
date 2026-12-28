@@ -328,6 +328,7 @@ void ActorMgr::createLater(const ActorCreateParam& param)
     mDeferredActorCreate.pushBack(param);
 }
 
+// Address: 0x02009A58
 ActorBase* ActorMgr::createImmediately(const ActorCreateParam& param, CreateOption option)
 {
     ActorBase* p_actor = doConstructActor_(param, true);
