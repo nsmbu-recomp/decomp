@@ -1,7 +1,7 @@
 # Decomp verify progress
 
 Track which written bodies in this tree match the plain recompile under the parent `tools/verify`, and which still need work.
-How to prove one function is in the parent [Decompile one function](../../docs/developer/decomp.md).
+How to prove a written body is in the parent [Decompile a call tree](../../docs/developer/decomp.md).
 The fuller compile plan is the parent [A fuller decomp build](../../docs/plans/full-decomp-build.md).
 
 ## Gate
