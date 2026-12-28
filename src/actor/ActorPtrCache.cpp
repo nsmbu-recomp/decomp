@@ -111,6 +111,7 @@ void ActorPtrCache::pushActor(ActorBase* io_actor)
     }
 }
 
+// Address: 0x0200A550
 void ActorPtrCache::popActor(const ActorBase* i_actor)
 {
     // SEAD_ASSERT_MSG(i_actor != nullptr, "i_actor must be valid(%08x).", uintptr(i_actor));
