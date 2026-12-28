@@ -62,6 +62,7 @@ ActorBase::~ActorBase()
         mpParent->removeChild(this);
 }
 
+// Address: 0x02002F7C
 bool ActorBase::preCreate_()
 {
     return true;
