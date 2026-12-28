@@ -192,6 +192,7 @@ private:
     void prepare_(Thread*, /* MessageQueue::Element */ s32 msg);
 
 public:
+    // Address: 0x02A00D98
     void destroyTaskSync(TaskBase* task);
     void requestDestroyTask(TaskBase* task, FaderTaskBase* fader);
 

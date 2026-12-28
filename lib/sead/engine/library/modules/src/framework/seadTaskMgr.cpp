@@ -149,16 +149,14 @@ bool TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
     }
 }
 
+// Address: 0x02A00D98
 void TaskMgr::destroyTaskSync(TaskBase* task)
 {
-    bool b = getFramework()->getMethodTreeMgr()->getTreeCriticalSection()->tryLock();
-    SEAD_ASSERT(b);
+    if (!getFramework()->getMethodTreeMgr()->getTreeCriticalSection()->tryLock())
+        return;
 
-    if (b)
-    {
-        doDestroyTask_(task);
-        getFramework()->getMethodTreeMgr()->getTreeCriticalSection()->unlock();
-    }
+    doDestroyTask_(task);
+    getFramework()->getMethodTreeMgr()->getTreeCriticalSection()->unlock();
 }
 
 // Address: 0x02A00CA4
