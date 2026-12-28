@@ -57,6 +57,11 @@ u32 sub_024C16B8()
     return kCourseTimerMaxSeconds;
 }
 
+// Address: 0x024C16C0
+void sub_024C16C0()
+{
+}
+
 // Clears course-timer state after the singleton disposer subobject is constructed.
 // Address: 0x024C1248
 CourseTimer::CourseTimer()

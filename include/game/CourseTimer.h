@@ -9,6 +9,9 @@ void sub_024C1648();
 // Address: 0x024C16B8
 u32 sub_024C16B8();
 
+// Address: 0x024C16C0
+void sub_024C16C0();
+
 class CourseTimer
 {
     // createInstance()                             Address: 0x024C12C4
