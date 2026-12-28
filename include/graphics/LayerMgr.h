@@ -91,6 +91,9 @@ public:
     // Address: 0x024E1588
     void detachCalcImpl() override;
 
+    // Address: 0x024E1590
+    void detachDrawImpl() override;
+
     // Address: 0x024E1498
     sead::MethodTreeNode* getMethodTreeNode(s32 method_type) override;
 

@@ -198,6 +198,13 @@ void LayerMgr::detachCalcImpl()
     decomp::call<void>(kMethodTreeNodeDetachAll, &_b8);
 }
 
+// Address: 0x024E1590
+void LayerMgr::detachDrawImpl()
+{
+    decomp::call<void>(kMethodTreeNodeDetachAll, &_10c);
+    decomp::call<void>(kMethodTreeNodeDetachAll, &_160);
+}
+
 // Address: 0x024E1498
 sead::MethodTreeNode* LayerMgr::getMethodTreeNode(s32 method_type)
 {
