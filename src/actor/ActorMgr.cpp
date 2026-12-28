@@ -169,6 +169,7 @@ bool ActorMgr::deleteNotRequested_(ActorBase* p_actor)
     return !p_actor->isRequestedDelete();
 }
 
+// Address: 0x02008D34
 void ActorMgr::moveActorOnCreateListToDestoryList_()
 {
     for (ActorBase::List::robustIterator itr = mCreateManage.robustBegin(), itr_end = mCreateManage.robustEnd(); itr != itr_end; ++itr)
