@@ -16,6 +16,68 @@
 
 namespace sead {
 
+namespace {
+
+struct TaskListMutator : TaskBase::List
+{
+    using ListImpl::insertBefore;
+    using ListImpl::mCount;
+    using ListImpl::mStartEnd;
+};
+
+} // namespace
+
+// Address: 0x02A0087C
+void TaskMgr::appendToList_(TaskBase::List& ls, TaskBase* task)
+{
+    mCriticalSection.lock();
+
+    TaskBase::List* prevList = task->mTaskListNode.mList;
+    if (prevList != nullptr)
+    {
+        task->mTaskListNode.mList = nullptr;
+        task->mTaskListNode.unlink();
+        static_cast<TaskListMutator&>(*prevList).mCount -= 1;
+        prevList = task->mTaskListNode.mList;
+    }
+
+    const Tag insertTag = task->mTag;
+    TaskListMutator& listMut = static_cast<TaskListMutator&>(ls);
+    ListNode& end = listMut.mStartEnd;
+
+    for (TaskBase::ListNode* node = static_cast<TaskBase::ListNode*>(end.next()); node != &end;
+         node = static_cast<TaskBase::ListNode*>(node->next()))
+    {
+        TaskBase* other = node->mData;
+        if (other->mTag >= insertTag)
+            continue;
+
+        if (prevList != nullptr)
+        {
+            task->mTaskListNode.mList = nullptr;
+            task->mTaskListNode.unlink();
+            static_cast<TaskListMutator&>(*prevList).mCount -= 1;
+        }
+
+        TaskBase::List* targetList = other->mTaskListNode.mList;
+        task->mTaskListNode.mList = targetList;
+        static_cast<TaskListMutator&>(*targetList).insertBefore(node, &task->mTaskListNode);
+        mCriticalSection.unlock();
+        return;
+    }
+
+    if (prevList != nullptr)
+    {
+        task->mTaskListNode.mList = nullptr;
+        task->mTaskListNode.unlink();
+        static_cast<TaskListMutator&>(*prevList).mCount -= 1;
+    }
+
+    task->mTaskListNode.mList = &ls;
+    listMut.insertBefore(&end, &task->mTaskListNode);
+    mCriticalSection.unlock();
+}
+
 // Address: 0x02A0099C
 bool TaskMgr::changeTaskState_(TaskBase* task, TaskBase::State state)
 {
