@@ -15,6 +15,7 @@ constexpr u32 kSndSceneMgrSetSwitchFlag = 0x029C255Cu;
 constexpr u32 kSndSceneMgrClearSwitchFlag = 0x029C2650u;
 constexpr u32 kHurryUpSecondsThreshold = 0x64u;
 constexpr u32 kHurryUpSwitchFlag = 0x10u;
+constexpr u32 kCourseTimerMaxTimeUnitsEa = 0x10209568u;
 
 }  // namespace
 
@@ -96,5 +97,17 @@ void CourseTimer::update()
     }
 
     mTime -= tick_step;
+    checkHurryUp();
+}
+
+// Address: 0x024C14C0
+void CourseTimer::addTimeLimitSeconds(u32 seconds)
+{
+    mTime += toUnits(seconds);
+
+    const u32 max_units = decomp::be32(kCourseTimerMaxTimeUnitsEa);
+    if (mTime > max_units)
+        mTime = max_units;
+
     checkHurryUp();
 }
