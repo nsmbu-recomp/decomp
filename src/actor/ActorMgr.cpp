@@ -181,6 +181,7 @@ void ActorMgr::moveActorOnCreateListToDestoryList_()
     }
 }
 
+// Address: 0x02008DC8
 void ActorMgr::doDeleteActors_(bool destroy)
 {
     bool keep_heap = false;
