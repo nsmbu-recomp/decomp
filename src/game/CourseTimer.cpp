@@ -16,6 +16,18 @@ constexpr u32 kSndSceneMgrClearSwitchFlag = 0x029C2650u;
 constexpr u32 kHurryUpSecondsThreshold = 0x64u;
 constexpr u32 kHurryUpSwitchFlag = 0x10u;
 constexpr u32 kCourseTimerMaxTimeUnitsEa = 0x10209568u;
+constexpr u32 kCourseTimerUnitsFloatConstantEa = 0x100B74B4u;
+constexpr u32 kCourseTimerMaxSeconds = 0x3E7u;
+
+struct CourseTimerStaticData
+{
+    u32 maxTimeUnits;
+    f32 unitsScaleA;
+    f32 unitsScaleB;
+    f32 unitsScaleC;
+};
+static_assert(sizeof(CourseTimerStaticData) == 0x10u);
+static_assert(offsetof(CourseTimerStaticData, maxTimeUnits) == 0u);
 
 constexpr u32 kCourseTimerSingletonDisposerVtbl = 0x100B74B8u;
 constexpr u32 kCourseTimerStaticDisposerEa = 0x101D15F8u;
@@ -25,6 +37,19 @@ constexpr u32 kOperatorDelete = 0x029F1748u;
 constexpr u32 kOperatorNewBare = 0x029F1594u;
 
 }  // namespace
+
+// Static initializer: fills course-timer BSS scales and max time (999 seconds in units).
+// Address: 0x024C1648
+void sub_024C1648()
+{
+    const f32 units_scale = decomp::bef32(kCourseTimerUnitsFloatConstantEa);
+
+    decomp::bef32(kCourseTimerMaxTimeUnitsEa + offsetof(CourseTimerStaticData, unitsScaleA)) = units_scale;
+    decomp::bef32(kCourseTimerMaxTimeUnitsEa + offsetof(CourseTimerStaticData, unitsScaleB)) = units_scale;
+    decomp::bef32(kCourseTimerMaxTimeUnitsEa + offsetof(CourseTimerStaticData, unitsScaleC)) = units_scale;
+    decomp::be32(kCourseTimerMaxTimeUnitsEa + offsetof(CourseTimerStaticData, maxTimeUnits)) =
+        CourseTimer::toUnits(kCourseTimerMaxSeconds);
+}
 
 // Clears course-timer state after the singleton disposer subobject is constructed.
 // Address: 0x024C1248

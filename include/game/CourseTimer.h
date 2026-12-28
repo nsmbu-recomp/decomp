@@ -3,6 +3,9 @@
 #include <heap/seadDisposer.h>
 #include <prim/seadBitFlag.h>
 
+// Address: 0x024C1648
+void sub_024C1648();
+
 class CourseTimer
 {
     // createInstance()                             Address: 0x024C12C4
