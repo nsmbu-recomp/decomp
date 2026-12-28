@@ -135,3 +135,72 @@ void FrameCtrl::play()
         }
     }
 }
+
+// Address: 0x024DF0B8
+bool FrameCtrl::checkFrame(f32 frame) const
+{
+    if (mFrameStart == mFrameEnd)
+        return frame < mFrameStart;
+
+    if (mFlag.isOn(cFlag_StartFrame))
+        return false;
+
+    f32 test_frame = frame;
+    if (test_frame < mFrameStart)
+        test_frame = mFrameStart;
+    else if (test_frame > mFrameEnd)
+        test_frame = mFrameEnd;
+
+    f32 prev_frame;
+    f32 next_frame;
+
+    if (mFrame < mFrameStart)
+    {
+        prev_frame = mFrameStart;
+        next_frame = mFrameStart + mRate;
+    }
+    else
+    {
+        f32 current = mFrame;
+        if (current > mFrameEnd)
+            current = mFrameEnd;
+
+        prev_frame = current;
+        next_frame = prev_frame + mRate;
+    }
+
+    if (mFlag.isOn(cFlag_Repeat))
+    {
+        if (mRate >= 0.0f)
+        {
+            if (prev_frame <= test_frame && test_frame < next_frame)
+                return true;
+
+            if (next_frame < mFrameEnd)
+                return false;
+
+            f32 wrap_limit = next_frame - (mFrameEnd - mFrameMin);
+            return test_frame < wrap_limit;
+        }
+
+        if (next_frame < test_frame && test_frame <= prev_frame)
+            return true;
+
+        if (next_frame > mFrameStart)
+            return false;
+
+        f32 wrap_bound = next_frame + (mFrameMax - mFrameStart);
+        return wrap_bound < test_frame;
+    }
+
+    f32 compare_next = next_frame;
+    if (compare_next < mFrameStart)
+        compare_next = mFrameStart;
+    else if (compare_next > mFrameEnd)
+        compare_next = mFrameEnd;
+
+    if (mRate >= 0.0f)
+        return prev_frame <= test_frame && test_frame < compare_next;
+
+    return prev_frame >= test_frame && test_frame > compare_next;
+}

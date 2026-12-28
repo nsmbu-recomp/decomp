@@ -85,7 +85,7 @@ public:
     }
 
     // Address: 0x024DF0B8
-    bool checkFrame(f32) const;
+    bool checkFrame(f32 frame) const;
 
 protected:
     enum Flag
