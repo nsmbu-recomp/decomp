@@ -11,10 +11,11 @@ s32 ActorBase::getProfileID() const
     return mpActorProfile->getID();
 }
 
+// Address: 0x02002C8C
 void ActorBase::removeChild(ActorBase* p_child)
 {
     mChildList.erase(p_child);
-    p_child->mpParent = nullptr;
+    p_child->mParent = nullptr;
 }
 
 ActorBase::ActorBase(const ActorCreateParam& param)
