@@ -16,7 +16,16 @@ constexpr u32 kSndSceneMgrClearSwitchFlag = 0x029C2650u;
 constexpr u32 kHurryUpSecondsThreshold = 0x64u;
 constexpr u32 kHurryUpSwitchFlag = 0x10u;
 
+constexpr u32 kCourseTimerToUnits = 0x024C1344u;
+
 }  // namespace
+
+// Address: 0x024C1384
+u32 CourseTimer::getSeconds() const
+{
+    const u32 one_in_units = decomp::call<u32>(kCourseTimerToUnits, 1u);
+    return fromUnits(mTime + one_in_units - 1u);
+}
 
 // Address: 0x024C13BC
 void CourseTimer::checkHurryUp()

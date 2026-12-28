@@ -54,6 +54,9 @@ public:
         return mTime;
     }
 
+    // Address: 0x024C1384
+    u32 getSeconds() const;
+
     /**
      * @brief The value which the bonus time animation is loaded with and will add to the clock when it's done.
      */
