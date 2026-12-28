@@ -64,9 +64,16 @@ public:
         return mType;
     }
 
+    // Address: 0x02A1B354
     TaskBase* create(const TaskConstructArg& arg);
 
 private:
+    typedef TaskBase* (*IntTaskCreator)(s32 id);
+    typedef TaskBase* (*StringTaskCreator)(const char* name);
+
+    static IntTaskCreator sIntTaskCreator;
+    static StringTaskCreator sStringTaskCreator;
+
     Type mType;
     union
     {
