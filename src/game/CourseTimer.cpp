@@ -10,7 +10,6 @@ constexpr u32 kSaveApplyFlagObjectEa = 0x101E7D9Cu;
 constexpr u32 kSaveApplyGateByteOff = 0x11u;
 constexpr u32 kCourseTaskTimerEnableByteOff = 0x260u;
 
-constexpr u32 kCourseTimerSeconds = 0x024C1384u;
 constexpr u32 kSndSceneMgrSetSwitchFlag = 0x029C255Cu;
 constexpr u32 kSndSceneMgrClearSwitchFlag = 0x029C2650u;
 constexpr u32 kHurryUpSecondsThreshold = 0x64u;
@@ -142,7 +141,7 @@ f32 CourseTimer::sub_024C154C() const
 // Address: 0x024C13BC
 void CourseTimer::checkHurryUp()
 {
-    const u32 seconds = decomp::call<u32>(kCourseTimerSeconds, this);
+    const u32 seconds = getSeconds();
 
     if (!mIsHurryUp)
     {
