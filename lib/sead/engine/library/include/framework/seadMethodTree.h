@@ -71,6 +71,7 @@ public:
 
 // Address: 0x029FF3A0
     void attachMutexRec_(CriticalSection* m) const;
+// Address: 0x029FF430
     void detachAll();
 // Address: 0x029FF410
     void lock_();
