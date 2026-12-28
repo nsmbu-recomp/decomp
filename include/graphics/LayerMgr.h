@@ -79,6 +79,9 @@ public:
     // Address: 0x024E12C8
     void pauseCalc(bool pause) override;
 
+    // Address: 0x024E1374
+    void pauseDraw(bool pause) override;
+
     void setDRCUniqueView(bool enable)
     {
         mIsDRCUniqueView = enable;

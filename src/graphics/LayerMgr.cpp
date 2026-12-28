@@ -138,3 +138,28 @@ void LayerMgr::pauseCalc(bool pause)
 
     decomp::call<void>(kMethodTreeNodeUnlock, &_b8);
 }
+
+// Address: 0x024E1374
+void LayerMgr::pauseDraw(bool pause)
+{
+    decomp::call<void>(kMethodTreeNodeLock, &_10c);
+
+    const sead::MethodTreeNode::PauseFlag flag =
+        pause ? sead::MethodTreeNode::cPause_Self : sead::MethodTreeNode::cPause_None;
+
+    if (sead::MethodTreeNode::PauseEventDelegate* delegate = _10c.mPauseEventDelegate)
+        delegate->invoke(&_10c, flag);
+
+    _10c.mPauseFlag.setDirect(flag);
+
+    decomp::call<void>(kMethodTreeNodeUnlock, &_10c);
+
+    decomp::call<void>(kMethodTreeNodeLock, &_160);
+
+    if (sead::MethodTreeNode::PauseEventDelegate* delegate = _160.mPauseEventDelegate)
+        delegate->invoke(&_160, flag);
+
+    _160.mPauseFlag.setDirect(flag);
+
+    decomp::call<void>(kMethodTreeNodeUnlock, &_160);
+}
