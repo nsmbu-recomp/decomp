@@ -257,10 +257,11 @@ void ActorMgr::initialize(sead::Heap* heap)
     mActorUnitHeap  = sead::UnitHeap::tryCreateWithBlockNum(0x00020000 + 0x200, 512,        "ActorUnitHeap",  4, heap);
 }
 
+// Address: 0x02009648
 void ActorMgr::createAdditionalHeap(sead::Heap** pp_heap)
 {
     if (*pp_heap == nullptr)
-        *pp_heap = sead::FrameHeap::tryCreate(0, "ActorAdditionalHeap", mpActorUnitHeap);
+        *pp_heap = sead::FrameHeap::tryCreate(0, "ActorAdditionalHeap", mActorUnitHeap);
 }
 
 void ActorMgr::destroyAdditionalHeap(sead::Heap** pp_heap)
