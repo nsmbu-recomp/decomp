@@ -142,17 +142,7 @@ ActorBase::Result ActorBase::doDelete_()
     return cResult_Success;
 }
 
+// Address: 0x02002F3C
 void ActorBase::postDelete_(MainState state)
 {
-    switch (state)
-    {
-    case cState_None:
-        break;
-    case cState_Failed:
-        break;
-    case cState_Success:
-        break;
-    case cState_Wait:
-        break;
-    }
 }
