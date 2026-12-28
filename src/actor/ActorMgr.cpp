@@ -383,6 +383,7 @@ void ActorMgr::calcCreateDelete_()
     }
 }
 
+// Address: 0x02009D58
 void ActorMgr::execute()
 {
     calcCreateDelete_();
