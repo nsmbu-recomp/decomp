@@ -349,13 +349,12 @@ u32 ActorMgr::count(s32 i_profile_id) const
     return mActorPtrCache.count(&func);
 }
 
+// Address: 0x02009BDC
 void ActorMgr::calcCreateDelete_()
 {
     doDeleteActors_(false);
 
-  //bool continue_loop = true;
-
-    for (sead::RingBuffer<ActorCreateParam>::iterator itr = mDeferredActorCreate.begin(), itr_end = mDeferredActorCreate.end(); /* continue_loop && */ itr != itr_end; ++itr)
+    for (sead::RingBuffer<ActorCreateParam>::iterator itr = mDeferredActorCreate.begin(), itr_end = mDeferredActorCreate.end(); itr != itr_end; ++itr)
     {
         ActorBase* p_actor = doConstructActor_(*itr, false);
         if (p_actor != nullptr)
