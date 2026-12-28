@@ -25,6 +25,7 @@ ActorMgr::ActorMgr()
     mDrawManage.initOffset(offsetof(ActorBase, mDrawNode));
 }
 
+// Address: 0x02009000
 ActorMgr::~ActorMgr()
 {
     moveActorOnCreateListToDestoryList_();
