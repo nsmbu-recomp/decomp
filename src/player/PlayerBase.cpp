@@ -889,6 +889,7 @@ void PlayerBase::posMoveAnglePenguin(const sead::Vector3f& speed)
     posMove_(delta, speed.z);
 }
 
+// Address: 0x028F45E4
 void PlayerBase::posMoveAnglePlayer(const sead::Vector3f& speed)
 {
     sead::Vector3f base_speed(speed);

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 #include <container/seadOffsetList.h>
 #include <framework/seadProcessMeterBar.h>
 #include <framework/seadTaskMgr.h>
@@ -17,7 +19,6 @@ class LayerMgr : public sead::TaskBase
     // deleteInstance()                             Address: Deleted
     // sInstance                                    Address: 0x101D2BE4
     // SingletonDisposer_::~SingletonDisposer_()    Address: 0x024DFFE4
-    SEAD_TASK_SINGLETON_DISPOSER(LayerMgr)
 
 public:
     enum Layer
@@ -117,5 +118,16 @@ protected:
     u32                                     mRenderObjParallelExecuter[0x4024 / sizeof(u32)];   // TODO: RenderObjParallelExecuter
     u32                                     mGpuCalcObjTV[8 / sizeof(u32)];                     // TODO: GpuCalcObj
     u32                                     mGpuCalcObjDRC[8 / sizeof(u32)];                    // ^^^
+
+    SEAD_TASK_SINGLETON_DISPOSER(LayerMgr)
 };
+
 static_assert(sizeof(LayerMgr) == 0x4358);
+static_assert(offsetof(LayerMgr, mRenderMgr) == 0x2D4u,
+              "LayerMgr::mRenderMgr offset mismatch");
+static_assert(offsetof(LayerMgr, mSingletonDisposer_) == 0x4348u,
+              "LayerMgr::mSingletonDisposer_ offset mismatch");
+static_assert(offsetof(LayerMgr, mSingletonDisposer_) + 0xCu == 0x4354u,
+              "LayerMgr guest word at 0x4354 lies 0xC bytes into mSingletonDisposer_");
+static_assert(offsetof(sead::OffsetList<RenderObjRenderMgr>, mOffset) == 0xCu,
+              "sead::OffsetList::mOffset offset mismatch");

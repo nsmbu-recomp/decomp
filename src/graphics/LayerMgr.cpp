@@ -2,8 +2,13 @@
 #include <graphics/LayerMgr.h>
 #include <graphics/RenderObjRenderMgr.h>
 
+#include <framework/seadTaskBase.h>
 #include <layer/aglLayerEnum.h>
 #include <layer/aglRenderer.h>
+
+#include <cstddef>
+#include <cstdint>
+#include <new>
 
 namespace {
 
@@ -32,6 +37,147 @@ constexpr u32 kTaskBaseAttachMethod = 0x029FF898u;
 constexpr u32 kMethodTreeMgrLockMutex = 0x02A18F20u;
 constexpr u32 kMethodTreeMgrUnlockMutex = 0x02A18F54u;
 
+constexpr u32 kTaskBaseCtor = 0x029FFA70u;
+constexpr u32 kTreeNodeCtor = 0x029F23D8u;
+constexpr u32 kBufferedSafeStringCtor = 0x02A0A2FCu;
+constexpr u32 kViewportCtor = 0x02A07230u;
+constexpr u32 kOrthoProjectionCtor = 0x02A06518u;
+constexpr u32 kOrthoCameraCtor = 0x02A04D54u;
+constexpr u32 kCriticalSectionCtor = 0x02A18E64u;
+constexpr u32 kRenderObjParallelExecuterCtor = 0x024FD0FCu;
+constexpr u32 kOperatorNew = 0x029F1594u;
+
+constexpr u32 kLayerMgrClassId = 0x100BB1C0u;
+constexpr u32 kLayerMgrSingletonDisposerVtbl = 0x100BB328u;
+
+constexpr u32 kDrawMethodDisposerVtblEa = 0x101A8054u;
+constexpr u32 kDrawMethodDelegateNodeTypeEa = 0x100BAD64u;
+constexpr u32 kDrawMethodInamableVtblEa = 0x100BB1BCu;
+constexpr u32 kDrawMethodBufferedStringVtblEa = 0x100BAD7Cu;
+constexpr u32 kDrawMethodIdisposerVtblEa = 0x100CAE64u;
+
+constexpr u32 kMethodTreeNodeDrawVtblEa = 0x100CADDCu;
+constexpr u32 kMethodTreeNodeNamableVtblEa = 0x100CADBCu;
+constexpr u32 kMethodTreeNodeDelegateVtblEa = 0x100CADECu;
+
+constexpr u32 kLayerMgrPauseCalcEventFn = 0x024E0EDCu;
+constexpr u32 kLayerMgrPauseDrawEventFnA = 0x024E10DCu;
+constexpr u32 kLayerMgrPauseDrawEventFnB = 0x024E1180u;
+
+class LayerMgrPauseEventDelegate final : public sead::MethodTreeNode::PauseEventDelegate
+{
+public:
+    LayerMgrPauseEventDelegate(LayerMgr* owner, u32 guest_fn)
+        : mOwner(owner)
+        , mGuestFn(guest_fn)
+    {
+    }
+
+    void invoke(sead::MethodTreeNode* node, sead::MethodTreeNode::PauseFlag flag) override
+    {
+        decomp::call<void>(mGuestFn, mOwner, node, flag);
+    }
+
+private:
+    LayerMgr* mOwner;
+    u32 mGuestFn;
+};
+
+void initGuestDelegateHolder16(std::byte* holder)
+{
+    *reinterpret_cast<u32*>(holder + 0xcu) = 0u;
+    *reinterpret_cast<u16*>(holder + 0x8u) = 0u;
+    *reinterpret_cast<u16*>(holder + 0xau) = 0u;
+    *reinterpret_cast<u32*>(holder) = kDrawMethodDelegateNodeTypeEa;
+    *reinterpret_cast<u32*>(holder + 4u) = 0u;
+}
+
+void* guestAllocOr(void* object_addr, u32 size)
+{
+    if (object_addr != nullptr)
+        return object_addr;
+    return decomp::call<void*>(kOperatorNew, size);
+}
+
+void initLayerMgrDrawMethodPieces(LayerMgr& self)
+{
+    std::byte* const base = reinterpret_cast<std::byte*>(&self);
+
+    decomp::call<void>(kBufferedSafeStringCtor, base + 0x78u);
+
+    if (void* const name_buf = guestAllocOr(base + 0x88u, 8u))
+    {
+        *reinterpret_cast<u32*>(name_buf) = kDrawMethodInamableVtblEa;
+        *reinterpret_cast<u32*>(reinterpret_cast<std::byte*>(name_buf) + 4u) =
+            kDrawMethodBufferedStringVtblEa;
+    }
+
+    *reinterpret_cast<u32*>(base + 0x90u) = 0u;
+    *reinterpret_cast<u32*>(base + 0x94u) = 0u;
+    *reinterpret_cast<u32*>(base + 0x84u) = kDrawMethodDisposerVtblEa;
+
+    if (void* const holder = guestAllocOr(base + 0x98u, 0x10u))
+        initGuestDelegateHolder16(reinterpret_cast<std::byte*>(holder));
+
+    *reinterpret_cast<u32*>(base + 0x98u) = kDrawMethodIdisposerVtblEa;
+}
+
+void constructLayerMgrMethodTreeNode(sead::MethodTreeNode& node)
+{
+    std::byte* const base = reinterpret_cast<std::byte*>(&node);
+
+    decomp::call<void>(kTreeNodeCtor, &node);
+    *reinterpret_cast<sead::MethodTreeNode**>(base + 0x10u) = &node;
+
+    decomp::call<void>(kBufferedSafeStringCtor, base + 0x14u);
+    decomp::call<void>(kBufferedSafeStringCtor, base + 0x1cu);
+
+    *reinterpret_cast<u32*>(base + 0x3cu) = 0u;
+    *reinterpret_cast<u32*>(base + 0x50u) = kMethodTreeNodeNamableVtblEa;
+    *reinterpret_cast<u32*>(base + 0x28u) = kMethodTreeNodeDrawVtblEa;
+
+    *reinterpret_cast<u32*>(base + 0x44u) = 0u;
+    *reinterpret_cast<u32*>(base + 0x48u) = 0u;
+    *reinterpret_cast<u32*>(base + 0x4cu) = 0u;
+
+    initGuestDelegateHolder16(base + 0x2cu);
+    *reinterpret_cast<u32*>(base + 0x2cu) = kMethodTreeNodeDelegateVtblEa;
+
+    node.mCriticalSection = nullptr;
+}
+
+void initLayerMgrRenderMgrOffsetList(sead::OffsetList<RenderObjRenderMgr>& list)
+{
+    std::byte* const node = reinterpret_cast<std::byte*>(&list);
+    const u32 node_ea = static_cast<u32>(reinterpret_cast<uintptr_t>(node));
+    *reinterpret_cast<u32*>(node + 8u) = 0u;
+    *reinterpret_cast<u32*>(node) = node_ea;
+    *reinterpret_cast<s32*>(node + 0xcu) = -1;
+    *reinterpret_cast<u32*>(node + 4u) = node_ea;
+}
+
+void initLayerMgrSingletonDisposerHead(LayerMgr& self)
+{
+    std::byte* const disposer = reinterpret_cast<std::byte*>(&self.mSingletonDisposer_);
+    *reinterpret_cast<u32*>(disposer) = kLayerMgrSingletonDisposerVtbl;
+    *reinterpret_cast<u32*>(disposer + 8u) = kLayerMgrSingletonDisposerVtbl;
+}
+
+void bindLayerMgrMethodTreePauseDelegate(sead::MethodTreeNode& node,
+                                         LayerMgr& owner,
+                                         u32 guest_pause_event_fn)
+{
+    node.lock_();
+
+    auto* const delegate =
+        new (&node.mDelegateHolder) LayerMgrPauseEventDelegate(&owner, guest_pause_event_fn);
+    node.mPauseEventDelegate = delegate;
+
+    node.unlock_();
+
+    *reinterpret_cast<u32*>(reinterpret_cast<std::byte*>(&node) + 0x14u) = kLayerMgrClassId;
+}
+
 struct RenderMgrListFields
 {
     sead::ListNode mStartEnd;
@@ -42,7 +188,61 @@ struct RenderMgrListFields
 static_assert(sizeof(RenderMgrListFields) == sizeof(sead::OffsetList<RenderObjRenderMgr>),
               "RenderMgrListFields must mirror sead::OffsetList<RenderObjRenderMgr>");
 
+u32& layerMgrGuestWordAt4354(LayerMgr& self)
+{
+    return *reinterpret_cast<u32*>(reinterpret_cast<std::byte*>(&self.mSingletonDisposer_) + 0xCu);
+}
+
 } // namespace
+
+// Address: 0x024E015C
+LayerMgr::LayerMgr(const sead::TaskConstructArg& arg)
+    : sead::TaskBase(arg)
+    , mDrawMethod()
+    , _b8(nullptr)
+    , _10c(nullptr)
+    , _160(nullptr)
+    , mViewport()
+    , mProjection()
+    , mCamera()
+    , mIsDRCUniqueView(false)
+    , mRenderMgr()
+    , mCriticalSection()
+    , mRenderObjParallelExecuter{}
+    , mSingletonDisposer_()
+{
+    decomp::call<void>(kTaskBaseCtor, this, &arg, kLayerMgrClassId);
+
+    initLayerMgrDrawMethodPieces(*this);
+
+    constructLayerMgrMethodTreeNode(_b8);
+    constructLayerMgrMethodTreeNode(_10c);
+    constructLayerMgrMethodTreeNode(_160);
+
+    decomp::call<void>(kViewportCtor, &mViewport);
+    decomp::call<void>(kOrthoProjectionCtor, &mProjection);
+    decomp::call<void>(kOrthoCameraCtor, &mCamera);
+
+    initLayerMgrRenderMgrOffsetList(mRenderMgr);
+
+    decomp::call<void>(kCriticalSectionCtor, &mCriticalSection);
+
+    decomp::call<void>(kRenderObjParallelExecuterCtor, mRenderObjParallelExecuter);
+
+    initLayerMgrSingletonDisposerHead(*this);
+
+    _b8.setPauseFlag(sead::MethodTreeNode::cPause_Both);
+    _10c.setPauseFlag(sead::MethodTreeNode::cPause_Both);
+    _160.setPauseFlag(sead::MethodTreeNode::cPause_Both);
+
+    bindLayerMgrMethodTreePauseDelegate(_b8, *this, kLayerMgrPauseCalcEventFn);
+    bindLayerMgrMethodTreePauseDelegate(_10c, *this, kLayerMgrPauseDrawEventFnA);
+    bindLayerMgrMethodTreePauseDelegate(_160, *this, kLayerMgrPauseDrawEventFnB);
+
+    mSingletonDisposer_.mIsSetAsSingleton_ = false;
+    layerMgrGuestWordAt4354(*this) = 1u;
+    mRenderMgr.initOffset(static_cast<s32>(offsetof(RenderObjRenderMgr, mListNode)));
+}
 
 // Address: 0x024E0E50
 void LayerMgr::clearRenderMgr()
